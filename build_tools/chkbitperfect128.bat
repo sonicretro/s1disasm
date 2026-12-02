@@ -16,7 +16,7 @@ if exist s1built.bin (
 	echo s1built.bin MD5 hash is: !HASH!
 
 	REM // Verify the hash against known builds.
-	if /I "!HASH!"=="2D6CB2D13D7B86C164C053BFF0FB6814" (
+	if /I "!HASH!"=="B8C752B542113477F020D4F5501BADEC" (
 		echo ROM is bit-perfect with latest stable Project1TwoEight build.
 	) else (
 		echo ROM is NOT bit-perfect with latest stable Project1TwoEight build!
