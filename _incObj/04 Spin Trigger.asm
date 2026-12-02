@@ -34,7 +34,7 @@ STrigger_Index: dc.w	STrigger_Init-STrigger_Index		; 0
 ; ===========================================================================
 
 STrigger_Init:	; Routine 0
-		addq.b	#2,obRoutine(a0) ; => STrigger_MainX
+		addq.b	#2,obRoutine(a0)			; set to Strigger_MainX
 		move.l	#Map_PathSwapper,obMap(a0)		; set mappings for debug display
 		move.w	#ArtTile_Ring|Tile_Pal2,obGfx(a0)	; use ring graphics for debug display
 		ori.b	#sprite_cam_field,obRender(a0)		; set to playfield positioning mode
@@ -191,7 +191,14 @@ STrigger_MainY:	; Routine 4
 		cmp.w	d3,d4					; is Sonic to the left of the right trigger?
 		bge.s	.return					; if not, branch
 
+	if FixBugs
+		; Horizontal spin triggers use the X flip bit to determine the entrace/exit,
+		; it was probably intended to use the Y flip flag instead to make the mirroring check perpendicular to the trigger,
+		; the code was likely just copy pasted from the vertical trigger.
+		btst	#sprite_yflip_bit,obRender(a0)		; is the spin trigger mirrored?
+	else
 		btst	#sprite_xflip_bit,obRender(a0)		; is the spin trigger mirrored?
+	endif
 		bne.s	.disable				; if so, branch
 
 		st.b	(f_forcespin).w				; enable forced spin mode
@@ -220,7 +227,12 @@ STrigger_MainY_Alt:
 		cmp.w	d3,d4					; is Sonic to the left of the right trigger?
 		bge.s	.return					; if not, branch
 
+	if FixBugs
+		; See above fix.
+		btst	#sprite_yflip_bit,obRender(a0)		; is the spin trigger mirrored?
+	else
 		btst	#sprite_xflip_bit,obRender(a0)		; is the spin trigger mirrored?
+	endif
 		beq.s	.disable				; if not, branch
 
 		st.b	(f_forcespin).w				; enable forced spin mode
