@@ -17,7 +17,7 @@ __LABEL__:	label	((*-Obj_Index)/4)+1
 id_SonicPlayer:		objptr	SonicPlayer		; 01
 id_Obj02:		objptr	NullObject		; 02
 id_PathSwapper:		objptr	PathSwapper		; 03
-id_Obj04:		objptr	NullObject		; 04
+id_SpinTrigger:		objptr	SpinTrigger		; 04
 id_Obj05:		objptr	NullObject		; 05
 id_Obj06:		objptr	NullObject		; 06
 id_Obj07:		objptr	NullObject		; 07

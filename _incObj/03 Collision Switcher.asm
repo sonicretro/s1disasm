@@ -53,7 +53,7 @@ PSwapper_Init:	; Routine 0
 		addq.b	#2,obRoutine(a0)			; set to PSwapper_MainX
 		move.l	#Map_PathSwapper,obMap(a0)		; set mappings for debug display
 		move.w	#ArtTile_Ring|Tile_Pal2,obGfx(a0)	; use ring graphics for debug display
-		ori.b	#4,obRender(a0)				; set to playfield positioning mode
+		ori.b	#sprite_cam_field,obRender(a0)		; set to playfield positioning mode
 		move.b	#32/2,obActWid(a0)			; set sprite display width
 		move.b	#5,obPriority(a0)			; set sprite priority
 

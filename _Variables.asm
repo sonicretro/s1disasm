@@ -450,7 +450,8 @@ v_scorelife:		ds.l	1				; points required for an extra life (REV01 only)
 	endif
 v_top_solid_bit:	ds.b	1				; MJ: top-solid bit to check
 v_lrb_solid_bit:	ds.b	1				; MJ: left-right-bottom bit to check
-			ds.b	$1A				; unused
+f_forcespin:		ds.b	1				; forced spin mode flag
+			ds.b	$19				; unused
 f_levselcheat:		ds.b	1				; level select cheat flag
 f_slomocheat:		ds.b	1				; slow motion & frame advance cheat flag
 f_debugcheat:		ds.b	1				; debug mode cheat flag

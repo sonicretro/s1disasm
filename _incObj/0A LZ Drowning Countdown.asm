@@ -265,7 +265,7 @@ Drown_Countdown:; Routine $A
 
 		move.l	a0,-(sp)				; backup current object
 		lea	(v_player).w,a0				; load Sonic player object
-		bsr.w	Sonic_ResetOnFloor			; reset Sonic's state to grounded
+		bsr.w	Sonic_ResetOnFloor_Part2		; reset Sonic's state to grounded
 		move.b	#id_Drown,obAnim(a0)			; use Sonic's drowning animation
 		bset	#status_in_air_bit,obStatus(a0)		; set Sonic to in-air
 		bset	#7,obGfx(a0)				; make Sonic's sprite high priority

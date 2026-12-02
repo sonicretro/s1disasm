@@ -4296,6 +4296,7 @@ Map_LWall:	include	"_maps/Wall of Lava.asm"
 		include	"_incObj/4A Unused - Special Stage Entry.asm"
 	endif
 		include	"_incObj/03 Collision Switcher.asm"
+		include	"_incObj/04 Spin Trigger.asm"
 		include	"_incObj/08 LZ Water Splash.asm"
 		include	"_anim/Shield and Invincibility.asm"
 Map_Shield:	include	"_maps/Shield and Invincibility.asm"

@@ -91,7 +91,7 @@ Plat_NoCheck:							; jump here to skip all checks
 		beq.s	.notinair				; if not, branch
 		move.l	a0,-(sp)
 		movea.l	a1,a0
-		jsr	(Sonic_ResetOnFloor).l			; make Sonic land
+		jsr	(Sonic_ResetOnFloor_Part2).l		; make Sonic land
 		movea.l	(sp)+,a0
 
 	.notinair:

@@ -460,7 +460,7 @@ KillSonic:
 
 		move.b	#0,(v_invinc).w				; remove invincibility
 		move.b	#6,obRoutine(a0)			; set Sonic to "Sonic_Death" routine
-		bsr.w	Sonic_ResetOnFloor			; reset airborne state
+		bsr.w	Sonic_ResetOnFloor_Part2		; reset airborne state
 		bset	#status_in_air_bit,obStatus(a0)				; force airborne flag again
 
 		move.w	#-$700,obVelY(a0)			; launch Sonic upwards while dying
