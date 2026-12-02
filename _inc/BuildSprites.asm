@@ -54,7 +54,7 @@ BuildSprites:
 		bmi.w	.skipObject				; if underflowed, left edge is out of bounds
 		move.w	d3,d1
 		sub.w	d0,d1					; d1 = obX - cameraX - obActWid
-		cmpi.w	#320,d1					; is result greater than screen width?
+		cmpi.w	#screen_width,d1			; is result greater than screen width?
 		bge.s	.skipObject				; if yes, right edge is out of bounds
 		addi.w	#$80,d3					; add VDP sprite start
 
@@ -71,7 +71,7 @@ BuildSprites:
 		bmi.s	.skipObject				; if negative, top edge is out of bounds
 		move.w	d2,d1
 		sub.w	d0,d1					; d1 = obY - cameraY - obHeight
-		cmpi.w	#224,d1					; is result greater than screen height?
+		cmpi.w	#screen_height,d1			; is result greater than screen height?
 		bge.s	.skipObject				; if yes, bottom edge is out of bounds
 		addi.w	#$80,d2					; add VDP sprite start
 		bra.s	.drawObject
@@ -90,7 +90,7 @@ BuildSprites:
 		addi.w	#$80,d2
 		cmpi.w	#$80-.ah,d2				; is top Y-position with assumed height out of bounds?
 		blo.s	.skipObject				; if yes, branch
-		cmpi.w	#$80+224+.ah,d2				; is bottom Y-position with assumed height out of bounds?
+		cmpi.w	#$80+screen_height+.ah,d2		; is bottom Y-position with assumed height out of bounds?
 		bhs.s	.skipObject				; if yes, branch
 
 	; --- Load sprite mappings ---

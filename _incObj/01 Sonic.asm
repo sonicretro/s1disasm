@@ -1072,7 +1072,7 @@ Sonic_LevelBound:
 		bhi.s	.sides					; if yes, branch
 
 		move.w	(v_limitright2).w,d0			; load level's right boundary
-		addi.w	#320-24,d0				; add screen width - 24px of leeway
+		addi.w	#screen_width-24,d0			; add screen width - 24px of leeway
 		tst.b	(f_lockscreen).w			; is a boss fight active?
 		bne.s	.screenlocked				; if yes, branch
 		addi.w	#64,d0					; increase leeway by 64px outside of boss fights
@@ -1095,7 +1095,7 @@ Sonic_LevelBound:
 		move.w	d1,d0					; use target level boundary while it's moving down to prevent unfair deaths
 .skipboundaryoverride:
 	endif
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has Sonic touched the bottom boundary?
 		blt.s	.bottom					; if yes, branch
 		rts						; return
@@ -1905,7 +1905,7 @@ Sonic_HurtStop:
 		move.w	d1,d0					; use target bottom boundary for check to prevent unfair deaths
 .skip:
 	endif
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has Sonic touched the bottom level boundary?
 	if FixBugs
 		blt.w	JumpTo_KillSonic			; if yes, kill Sonic (signed check to not die while leaving the top screen)

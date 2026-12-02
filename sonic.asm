@@ -1141,7 +1141,7 @@ VDPSetupGame:
 		move.w	(VDPSetupArray+2).l,d0			; get second entry of VDPSetupArray
 		move.w	d0,(v_vdp_buffer1).w			; buffer register $81 (used for enabling/disabling display)
 
-		move.w	#vreg_hintrate|223,(v_hblank_hreg).w		; HBlank every 224th scanline
+		move.w	#vreg_hintrate|screen_height-1,(v_hblank_hreg).w	; HBlank every 224th scanline
 
 		moveq	#cBlack,d0				; set d0 to 0 (black)
 		move.l	#$C0000000,(vdp_control_port).l		; set VDP to CRAM write
@@ -3532,7 +3532,7 @@ Cont_NoCountdown:
 		jsr	(ExecuteObjects).l			; execute continue screen objects
 		jsr	(BuildSprites).l			; build sprites
 
-		cmpi.w	#320+64,(v_player+obX).w		; has Sonic run off screen after using a continue?
+		cmpi.w	#screen_width+64,(v_player+obX).w	; has Sonic run off screen after using a continue?
 		bhs.s	Cont_GotoLevel				; if yes, return to level and continue game
 		cmpi.b	#6,(v_player+obRoutine).w		; has continue screen Sonic object signaled that we want to continue?
 		bhs.s	Cont_MainLoop				; if yes, Sonic is still running off-screen, loop until he is gone
@@ -3779,7 +3779,7 @@ End_MoveSonic:
 		move.b	(v_sonicend).w,d0			; get ending cutscene routine number
 		bne.s	End_MoveSon2				; if it's non-zero, branch to second script
 
-		cmpi.w	#(320/2)-16,(v_player+obX).w		; has Sonic passed $90 on the X-axis (from the right)?
+		cmpi.w	#(screen_width/2)-16,(v_player+obX).w	; has Sonic passed $90 on the X-axis (from the right)?
 		bhs.s	End_MoveSonExit				; if not, branch
 
 		addq.b	#2,(v_sonicend).w			; advance ending cutscene routine number
@@ -3792,7 +3792,7 @@ End_MoveSon2:
 		subq.b	#2,d0					; subtract 2 from cutscene routine number
 		bne.s	End_MoveSon3				; if it's still non-zero, branch to third script
 
-		cmpi.w	#320/2,(v_player+obX).w			; has Sonic passed $A0 on the X-axis (from the left)?
+		cmpi.w	#screen_width/2,(v_player+obX).w	; has Sonic passed $A0 on the X-axis (from the left)?
 		blo.s	End_MoveSonExit				; if not, branch
 
 		addq.b	#2,(v_sonicend).w			; advance ending cutscene routine number
@@ -3813,7 +3813,7 @@ End_MoveSon3:
 		bne.s	End_MoveSonExit				; if it's still non-zero, the below code has already run, branch to do nothing anymore
 
 		addq.b	#2,(v_sonicend).w			; advance ending cutscene routine number
-		move.w	#320/2,(v_player+obX).w			; force Sonic to the middle of the screen
+		move.w	#screen_width/2,(v_player+obX).w	; force Sonic to the middle of the screen
 		move.b	#id_EndSonic,(v_player).w		; replace real Sonic object with a fake ending sequence Sonic object
 		clr.w	(v_player+obRoutine).w			; reset routine counter to initialize fake ending Sonic
 

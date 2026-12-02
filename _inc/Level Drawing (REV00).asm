@@ -78,10 +78,10 @@ LoadTilesAsYouMove:
 		beq.s	.checkLeft				; if it wasn't set, branch
 
 		; Draw new tiles at the bottom
-		move.w	#224,d4					; y coordinate - bottom edge of screen
+		move.w	#screen_height,d4			; y coordinate - bottom edge of screen
 		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		move.w	#224,d4					; y coordinate - bottom edge of screen
+		move.w	#screen_height,d4			; y coordinate - bottom edge of screen
 		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	DrawBlocks_LR				; draw a horizontal line of blocks below the screen
 
@@ -109,10 +109,10 @@ LoadTilesAsYouMove:
 
 		; Draw new tiles on the right
 		moveq	#-16,d4					; y coordinate - above top of screen
-		move.w	#320,d5					; x coordinate - right edge of screen
+		move.w	#screen_width,d5			; x coordinate - right edge of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
 		moveq	#-16,d4					; y coordinate - above top of screen
-		move.w	#320,d5					; x coordinate - right edge of screen
+		move.w	#screen_width,d5			; x coordinate - right edge of screen
 		bsr.w	DrawBlocks_TB				; draw a vertical line of blocks to the right of the screen
 
 ; locret_6952:
@@ -153,10 +153,10 @@ DrawBG_Top:
 		beq.s	.checkLeft				; if it wasn't set, branch
 
 		; Draw new tiles at the bottom
-		move.w	#224,d4					; y coordinate - bottom edge of screen
+		move.w	#screen_height,d4			; y coordinate - bottom edge of screen
 		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		move.w	#224,d4					; y coordinate - bottom edge of screen
+		move.w	#screen_height,d4			; y coordinate - bottom edge of screen
 		moveq	#-16,d5					; x coordinate - before left of screen
 		moveq	#(512/16)-1,d6				; prepare number of blocks to draw (entire plane's width, 512 pixels)
 		bsr.w	DrawBlocks_LR_2				; draw a horizontal line of blocks below the screen
@@ -180,9 +180,9 @@ DrawBG_Top:
 		sub.w	d1,d6					; get size of scroll block section to draw
 		blt.s	.checkRight				; if the scroll block A is above and off of the screen, branch
 		lsr.w	#4,d6					; divide by 16 (block size)
-		cmpi.w	#((224+16+16)/16)-1,d6			; is the scroll block section larger than the plane?
+		cmpi.w	#((screen_height+16+16)/16)-1,d6	; is the scroll block section larger than the plane?
 		blo.s	.drawLeft				; if not, branch
-		moveq	#((224+16+16)/16)-1,d6			; set to maximum plane size
+		moveq	#((screen_height+16+16)/16)-1,d6	; set to maximum plane size
 
 	; loc_69BA:
 	.drawLeft:
@@ -197,19 +197,19 @@ DrawBG_Top:
 
 		; Draw new tiles on the right
 		moveq	#-16,d4					; y coordinate - above top of screen
-		move.w	#320,d5					; x coordinate - right edge of screen
+		move.w	#screen_width,d5			; x coordinate - right edge of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
 		moveq	#-16,d4					; y coordinate - above top of screen
-		move.w	#320,d5					; x coordinate - right edge of screen
+		move.w	#screen_width,d5			; x coordinate - right edge of screen
 		move.w	(v_scroll_block_1_size).w,d6		; load scroll block size A
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d6					; get size of scroll block section to draw
 		blt.s	.return					; if the scroll block A is above and off of the screen, branch
 		lsr.w	#4,d6					; divide by 16 (block size)
-		cmpi.w	#((224+16+16)/16)-1,d6			; is the scroll block section larger than the plane?
+		cmpi.w	#((screen_height+16+16)/16)-1,d6	; is the scroll block section larger than the plane?
 		blo.s	.drawRight				; if not, branch
-		moveq	#((224+16+16)/16)-1,d6			; set to maximum plane size
+		moveq	#((screen_height+16+16)/16)-1,d6	; set to maximum plane size
 
 	; loc_69EE:
 	.drawRight:
@@ -254,7 +254,7 @@ DrawBG_Bottom:
 		sub.w	d1,d6					; get size of top scroll block to draw
 		blt.s	.checkRight				; if the scroll block section is below and off of the screen, branch
 		lsr.w	#4,d6					; divide by 16 (block size)
-		subi.w	#((224+16)/16)-1,d6			; minus screen block size
+		subi.w	#((screen_height+16)/16)-1,d6		; minus screen block size
 		bhs.s	.checkRight				; if there is no bottom scroll block section to draw, branch
 		neg.w	d6					; reverse size to get the remaining bottom section size
 		bsr.w	DrawBlocks_TB_2				; draw a vertical line of blocks to the left of the screen
@@ -272,17 +272,17 @@ DrawBG_Bottom:
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d4					; get size/position of top scroll block to draw
 		move.w	d4,-(sp)				; store inside the stack
-		move.w	#320,d5					; set X position to the right of the screen
+		move.w	#screen_width,d5			; set X position to the right of the screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
 		move.w	(sp)+,d4				; restore Y plane position
-		move.w	#320,d5					; set X position to the right of the screen
+		move.w	#screen_width,d5			; set X position to the right of the screen
 		move.w	(v_scroll_block_1_size).w,d6		; load scroll block size A
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d6					; get size of top scroll block to draw
 		blt.s	.return					; if the scroll block section is below and off of the screen, branch
 		lsr.w	#4,d6					; divide by 16 (block size)
-		subi.w	#((224+16)/16)-1,d6			; minus screen block size
+		subi.w	#((screen_height+16)/16)-1,d6		; minus screen block size
 		bhs.s	.return					; if there is no bottom scroll block section to draw, branch
 		neg.w	d6					; reverse size to get the remaining bottom section size
 		bsr.w	DrawBlocks_TB_2				; draw a vertical line of blocks to the right of the screen
@@ -312,7 +312,7 @@ DrawBG_Unused_PlaneZ:
 		beq.s	.checkRight				; if it wasn't set, branch
 
 		; Draw new tiles on the left
-		move.w	#224-16,d4				; set Y position in the level to draw the section (near bottom of screen at top of position)
+		move.w	#screen_height-16,d4			; set Y position in the level to draw the section (near bottom of screen at top of position)
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d4					; get size/position of scroll block to draw
@@ -332,15 +332,15 @@ DrawBG_Unused_PlaneZ:
 		beq.s	.return					; if it wasn't set, branch
 
 		; Draw new tiles on the right
-		move.w	#224-16,d4				; set Y position in the level to draw the section (near bottom of screen at top of position)
+		move.w	#screen_height-16,d4			; set Y position in the level to draw the section (near bottom of screen at top of position)
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d4					; get size/position of scroll block to draw
 		move.w	d4,-(sp)				; store inside the stack
-		move.w	#320,d5					; set X position to the right of the screen
+		move.w	#screen_width,d5			; set X position to the right of the screen
 		bsr.w	Calc_VRAM_Pos_PlaneZ			; get the plane position
 		move.w	(sp)+,d4				; restore Y plane position
-		move.w	#320,d5					; set X position to the right of the screen
+		move.w	#screen_width,d5			; set X position to the right of the screen
 		moveq	#3-1,d6					; set number of blocks to draw (3 blocks)
 		bsr.w	DrawBlocks_TB_2				; draw a vertical line of blocks to the right of the screen
 
@@ -371,7 +371,7 @@ DrawBG_Unused_PlaneZ:
 
 ; DrawBlocks_X: DrawRow:
 DrawBlocks_LR:
-		moveq	#((320+16+16)/16)-1,d6			; prepare number of blocks (entire width of the screen + two extra columns)
+		moveq	#((screen_width+16+16)/16)-1,d6		; prepare number of blocks (entire width of the screen + two extra columns)
 
 ; DrawBlocks_X_Alt: DrawRow_Partial:
 DrawBlocks_LR_2:
@@ -413,7 +413,7 @@ DrawBlocks_LR_2:
 
 ; DrawBlocks_Y: DrawColumn:
 DrawBlocks_TB:
-		moveq	#((224+16+16)/16)-1,d6			; prepare number of blocks (entire height of the screen + two extra rows)
+		moveq	#((screen_height+16+16)/16)-1,d6	; prepare number of blocks (entire height of the screen + two extra rows)
 
 ; DrawBlocks_Y_Alt: DrawColumn_Partial:
 DrawBlocks_TB_2:
@@ -731,7 +731,7 @@ LoadTilesFromStart:
 ; DrawLevel_FullPlane:
 DrawChunks:
 		moveq	#-16,d4					; start Y position at -16 (outside of screen)
-		moveq	#((224+16+16)/16)-1,d6			; set number of blocks strips to draw
+		moveq	#((screen_height+16+16)/16)-1,d6	; set number of blocks strips to draw
 
 	.nextRow:
 		movem.l	d4-d6,-(sp)				; store X position and "strip counter" data

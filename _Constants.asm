@@ -162,6 +162,9 @@ spritelayer_size:	equ 1<<spritelayer_size_bits		; =$80 (2 bytes entry counter + 
 spritetable_entrysize:	equ 8					; 8 bytes per linked sprite table entry (2 y-pos + 1 size + 1 link + 2 VRAM + 2 x-pos)
 
 ; Various sizes
+screen_width:		equ 320					; horizontal size of screen
+screen_height:		equ 224					; vertical size of screen
+
 tile_size:		equ 8*8/2				; size of a single 8x8 tile
 chunk_size:		equ $200				; size of a single 256x256 chunk
 plane_size_64x32:	equ 64*32*2				; size of plane in 512x256 mode

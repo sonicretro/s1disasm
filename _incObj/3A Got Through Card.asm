@@ -77,7 +77,7 @@ Got_MoveIn:
 	.checkOffScreen:
 		move.w	obX(a0),d0				; get current x-position of card
 		bmi.s	.return					; if it's negative, don't display
-		cmpi.w	#$80+320+64,d0				; has card moved beyond $200 on x-axis (to the right)?
+		cmpi.w	#$80+screen_width+64,d0			; has card moved beyond $200 on x-axis (to the right)?
 	if FixBugs
 		; See the fix at Card_NoMove
 		bgt.s	.return					; if yes, branch
@@ -238,7 +238,7 @@ Got_SBZ2_MoveOut: ; Routine $E
 	; .checkOffScreen:
 		move.w	obX(a0),d0				; get current x-position of card
 		bmi.s	.return					; if it's negative, don't display
-		cmpi.w	#$80+320+64,d0				; has card moved beyond $200 on x-axis (to the right)?
+		cmpi.w	#$80+screen_width+64,d0			; has card moved beyond $200 on x-axis (to the right)?
 	if FixBugs
 		; See the fix at Card_NoMove
 		bgt.s	.return					; if yes, branch

@@ -35,7 +35,7 @@ MoveScreenHoriz:
 		move.w	(v_player+obX).w,d0			; get Sonic's current X-position
 		sub.w	(v_screenposx).w,d0			; d0 = Sonic's distance from left edge of screen
 
-		subi.w	#(320/2)-16,d0				; is distance less than 144px?
+		subi.w	#(screen_width/2)-16,d0			; is distance less than 144px?
 	if FixBugs
 		; Fix horizontal wrap bug (left)
 		blt.s	SH_MoveCameraLeft			; if yes, branch (signed)

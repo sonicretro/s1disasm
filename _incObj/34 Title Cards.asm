@@ -93,7 +93,7 @@ Card_MoveIn:	; Routine 2
 	.checkOffScreen:
 		move.w	obX(a0),d0				; get current x-position of card
 		bmi.s	.return					; if it's negative, don't display card
-		cmpi.w	#$80+320+64,d0				; has card moved beyond $200 on x-axis (to the right)?
+		cmpi.w	#$80+screen_width+64,d0			; has card moved beyond $200 on x-axis (to the right)?
 	if FixBugs
 		; This stops the title cards from briefly appearing on the
 		; opposite side of the screen if they happen to be long,
@@ -139,7 +139,7 @@ Card_MoveOut:
 	; .checkOffScreen:
 		move.w	obX(a0),d0				; get current x-position of card
 		bmi.s	.return					; if it's negative, don't display
-		cmpi.w	#$80+320+64,d0				; has card moved beyond $200 on x-axis (to the right)?
+		cmpi.w	#$80+screen_width+64,d0			; has card moved beyond $200 on x-axis (to the right)?
 	if FixBugs
 		; See above.
 		bgt.s	.return					; if yes, branch

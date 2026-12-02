@@ -868,7 +868,7 @@ EggmanCylinder_UpdatePos:
 		move.w	(v_player+obX).w,d0			; copy Sonic's X
 		sub.w	obX(a0),d0				; subtract Sonic's X and cylinder X
 		bmi.s	.exit					; Sonic is left of cylinder, branch
-		subi.w	#$140,d0				; subtract 320 (a screen's width) from Sonic's position
+		subi.w	#screen_width,d0			; subtract screen's width from Sonic's position
 		bmi.s	.exit					; Sonic is still within a screen's width to the cylinder, branch
 
 		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
@@ -1047,7 +1047,7 @@ BossPlasma_Collision:
 		move.w	(v_player+obX).w,d0			; copy Sonic's X
 		sub.w	obX(a0),d0				; subtract with plasma's X
 		bmi.s	.display				; if Sonic is to the left of the plasma, branch
-		subi.w	#$140,d0				; subtract 320 (a screen's width) from Sonic's position
+		subi.w	#screen_width,d0			; subtract screen's width from Sonic's position
 		bmi.s	.display				; Sonic is within a screen's width, branch
 
 		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7

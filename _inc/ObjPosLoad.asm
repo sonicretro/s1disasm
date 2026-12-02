@@ -158,7 +158,7 @@ OPL_MovedLeft:
 .found_left:
 		move.l	a0,(v_opl_data+4).w			; save pointer for objpos
 		movea.l	(v_opl_data).w,a0			; jump to objpos on right side of window
-		addi.w	#128+320+320,d6				; d6 = 320px to right of screen
+		addi.w	#128+screen_width+screen_width,d6	; d6 = 320px to right of screen
 
 ; loc_D9DE:
 .loop_find_right:
@@ -185,7 +185,7 @@ OPL_MovedLeft:
 OPL_MovedRight:
 		move.w	d6,(v_opl_screen).w			; update screen position
 		movea.l	(v_opl_data).w,a0			; jump to objpos on right side of window
-		addi.w	#320+320,d6				; d6 = 320px to right of screen
+		addi.w	#screen_width+screen_width,d6		; d6 = 320px to right of screen
 
 ; loc_DA02:
 .loop_find_right:
@@ -212,7 +212,7 @@ OPL_MovedRight:
 	.found_right:
 		move.l	a0,(v_opl_data).w			; save pointer for objpos
 		movea.l	(v_opl_data+4).w,a0			; jump to objpos on left side of window
-		subi.w	#320+320+128,d6				; d6 = 128px to left of screen
+		subi.w	#screen_width+screen_width+128,d6	; d6 = 128px to left of screen
 		bcs.s	.found_left
 
 ; loc_DA24:

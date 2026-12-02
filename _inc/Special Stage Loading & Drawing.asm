@@ -95,17 +95,17 @@ SS_ShowLayout:
 		bhi.s	.nextBlock				; if yes, render empty block instead
 
 		move.w	(a4),d3					; get rotated X-position for this cell
-		addi.w	#128+(320/2),d3				; d3 = sprite X-position
+		addi.w	#128+(screen_width/2),d3		; d3 = sprite X-position
 		cmpi.w	#128-16,d3				; is sprite offscreen to the left?
 		blo.s	.nextBlock				; if yes, skip drawing
-		cmpi.w	#128+320+16,d3				; is sprite offscreen to the right?
+		cmpi.w	#128+screen_width+16,d3			; is sprite offscreen to the right?
 		bhs.s	.nextBlock				; if yes, skip drawing
 
 		move.w	2(a4),d2				; get rotated Y-position for this cell
-		addi.w	#128+(224/2),d2				; d2 = sprite Y-position
+		addi.w	#128+(screen_height/2),d2		; d2 = sprite Y-position
 		cmpi.w	#128-16,d2				; is sprite offscreen to the top?
 		blo.s	.nextBlock				; if yes, skip drawing
-		cmpi.w	#128+224+16,d2				; is sprite offscreen to the bottom?
+		cmpi.w	#128+screen_height+16,d2		; is sprite offscreen to the bottom?
 		bhs.s	.nextBlock				; if yes, skip drawing
 
 		lea	(v_ss_spritesettings).l,a5		; load block definitions array

@@ -268,7 +268,7 @@ Plat_FallingDown:
 		addi.w	#gravity,obVelY(a0)			; make platform fall faster
 
 		move.w	(v_limitbtm2).w,d0			; get current bottom level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	plat_rawY(a0),d0			; has platform fallen below bottom level boundary?
 		bhs.s	.return					; if not, branch
 		move.b	#6,obRoutine(a0)			; set to Plat_Delete routine

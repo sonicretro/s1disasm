@@ -195,7 +195,7 @@ Deform_LZ:
 		andi.w	#$FF,d3					; d3 = low byte of camera y pos
 
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		move.w	d0,d6
@@ -663,7 +663,7 @@ Deform_SBZ2:
 
 		; copy fg & bg x-position to h-scroll table
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0

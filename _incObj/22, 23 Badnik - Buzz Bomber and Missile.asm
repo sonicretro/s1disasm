@@ -242,7 +242,7 @@ Msl_FromBuzz:	; Routine 4
 		bsr.w	DisplaySprite				; display missile
 	endif
 		move.w	(v_limitbtm2).w,d0			; load bottom level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has missile moved below the bottom level boundary?
 		blo.s	Msl_Delete				; if yes, delete it
 	if FixBugs

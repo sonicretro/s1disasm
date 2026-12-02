@@ -126,7 +126,7 @@ LevSz_StartLoc:
 LevSz_InitCameraPositions:
 	; --- Camera X-Position ---
 	.chkXLeft:
-		subi.w	#320/2,d1				; initial camera X-position is Sonic horizontally centered on the screen
+		subi.w	#screen_width/2,d1			; initial camera X-position is Sonic horizontally centered on the screen
 		bhs.s	.chkXRight				; is Sonic more than 160px from left edge? if yes, branch
 		moveq	#0,d1					; prevent X-camera from underflowing
 	.chkXRight:
@@ -138,7 +138,7 @@ LevSz_InitCameraPositions:
 
 	; --- Camera Y-Position ---
 	.chkYTop:
-		subi.w	#(224/2)-16,d0				; initial camera Y-position is Sonic vertically centered on the screen
+		subi.w	#(screen_height/2)-16,d0		; initial camera Y-position is Sonic vertically centered on the screen
 		bhs.s	.chkYBottom				; is Sonic within 96px of upper edge? if yes, branch
 		moveq	#0,d0					; prevent Y-camera from underflowing
 	.chkYBottom:

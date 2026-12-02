@@ -228,7 +228,7 @@ Crab_BallMove:	; Routine 8
 
 	if FixBugs
 		move.w	(v_limitbtm2).w,d0			; get lower level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; have balls moved below the level boundary?
 		blo.s	.delete					; if yes, branch
 		bra.w	DisplaySprite				; display balls
@@ -237,7 +237,7 @@ Crab_BallMove:	; Routine 8
 		; deleted, causing a null-pointer dereference.
 		bsr.w	DisplaySprite				; display balls
 		move.w	(v_limitbtm2).w,d0			; get lower level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; have balls moved below the level boundary?
 		blo.s	.delete					; if yes, branch
 		rts						; return

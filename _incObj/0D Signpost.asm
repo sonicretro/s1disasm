@@ -142,7 +142,7 @@ Sign_SonicRun:	; Routine 6
 
 		move.w	(v_player+obX).w,d0			; get Sonic's X-position
 		move.w	(v_limitright2).w,d1			; get right level boundary
-		addi.w	#320-24,d1				; add screen width minus 24px of leeway (see Sonic_LevelBound)
+		addi.w	#screen_width-24,d1			; add screen width minus 24px of leeway (see Sonic_LevelBound)
 		cmp.w	d1,d0					; has Sonic crossed the right side including leeway?
 		blo.s	Sign_Return				; if not, don't load end cards yet
 

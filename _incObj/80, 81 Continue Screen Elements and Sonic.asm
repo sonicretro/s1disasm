@@ -21,7 +21,7 @@ CSI_Main:	; Routine 0
 		move.w	#ArtTile_Continue_Sonic|Tile_Prio,obGfx(a0) ; set art tile and priority flag
 		move.b	#sprite_cam_screen,obRender(a0)		; set to screen-positioned mode
 		move.b	#120/2,obActWid(a0)			; set sprite display width
-		move.w	#$80+(320/2),obX(a0)			; set X-position to centered
+		move.w	#$80+(screen_width/2),obX(a0)		; set X-position to centered
 		move.w	#$80+64,obScreenY(a0)			; set Y-position
 
 		move.w	#0,(v_rings).w				; clear rings

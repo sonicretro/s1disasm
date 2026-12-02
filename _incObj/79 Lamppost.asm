@@ -221,7 +221,7 @@ Lamp_LoadInfo:
 		tst.b	(v_lastlamp).w				; was last hit lamppost ID $80 or above?
 		bpl.s	.return					; if not, branch
 		move.w	(v_lamp_xpos).w,d0			; get stored X-position
-		subi.w	#320/2,d0				; subtract half a screen's width from it
+		subi.w	#screen_width/2,d0			; subtract half a screen's width from it
 		move.w	d0,(v_limitleft2).w			; set that as left level boundary
 
 	.return:

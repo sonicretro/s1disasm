@@ -290,7 +290,7 @@ out_of_range:	macro exit,pos,bmicheck
 		; This bmi is in a few out_of_range calls (albeit redundant)
 		bmi.w	exit
 	endif
-		cmpi.w	#128+320+192,d0
+		cmpi.w	#128+screen_width+192,d0
 		bhi.ATTRIBUTE	exit
 		endm
 
