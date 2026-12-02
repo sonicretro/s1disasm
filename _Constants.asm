@@ -86,6 +86,47 @@ security_flag:		equ $A14101
 sram_start:		equ $200000+(AddressSRAM&1)
 sram_end:		equ $210000
 
+; System version register
+sys_version_bit:	equ 0					; system version number
+sys_cd_bit:		equ 5					; clear when Sega CD is connected
+sys_pal_bit:		equ 6					; PAL system flag
+sys_overseas_bit:	equ 7					; overseas region flag
+sys_md:			equ 1<<sys_cd_bit
+sys_cd:			equ 0<<sys_cd_bit
+sys_ntsc:		equ 0<<sys_pal_bit
+sys_pal:		equ 1<<sys_pal_bit
+sys_domestic:		equ 0<<sys_overseas_bit
+sys_overseas:		equ 1<<sys_overseas_bit
+
+sys_japan:		equ sys_domestic|sys_ntsc
+sys_us:			equ sys_overseas|sys_ntsc
+sys_europe:		equ sys_overseas|sys_pal
+
+; VDP status register
+vdp_pal_bit:		equ 0					; PAL VDP flag
+vdp_dma_bit:		equ 1					; set when DMA is currently active
+vdp_hblank_bit:		equ 2					; set when H-blank is currently active
+vdp_vblank_bit:		equ 3					; set when V-blank is currently active
+vdp_odd_bit:		equ 4					; even/odd frame flag for interlacing modes
+vdp_sprcol_bit:		equ 5					; set when sprite pixels are overlapping on this pixel
+vdp_sprlim_bit:		equ 6					; set when sprite scan-line limit has been hit
+vdp_vint_bit:		equ 7					; set when V-int has occurred
+vdp_full_bit:		equ 8					; set when the VDP FIFO is full
+vdp_empty_bit:		equ 9					; set when the VDP FIFO is empty
+
+vdp_ntsc:		equ 0<<vdp_pal_bit
+vdp_pal:		equ 1<<vdp_pal_bit
+vdp_dma:		equ 1<<vdp_dma_bit
+vdp_hblank:		equ 1<<vdp_hblank_bit
+vdp_vblank:		equ 1<<vdp_vblank_bit
+vdp_even:		equ 0<<vdp_odd_bit
+vdp_odd:		equ 1<<vdp_odd_bit
+vdp_sprcol:		equ 1<<vdp_sprcol_bit
+vdp_sprlimit:		equ 1<<vdp_sprlim_bit
+vdp_vint:		equ 1<<vdp_vint_bit
+vdp_full:		equ 1<<vdp_full_bit
+vdp_empty:		equ 1<<vdp_empty_bit
+
 ; VDP registers
 vreg_mode1:		equ $8000				; mode 1 options register
 vreg_mode2:		equ $8100				; mode 2 options register
@@ -192,6 +233,24 @@ cRed:			equ $00E				; color red
 cYellow:		equ cGreen+cRed				; color yellow
 cAqua:			equ cGreen+cBlue			; color aqua
 cMagenta:		equ cBlue+cRed				; color magenta
+
+; Joypad ports
+bitD0:			equ 0
+bitD1:			equ 1
+bitD2:			equ 2
+bitD3:			equ 3
+bitTL:			equ 4
+bitTR:			equ 5
+bitTH:			equ 6
+bitHL:			equ 7
+portD0:			equ 1<<bitD0				; ($01)
+portD1:			equ 1<<bitD1				; ($02)
+portD2:			equ 1<<bitD2				; ($04)
+portD3:			equ 1<<bitD3				; ($08)
+portTL:			equ 1<<bitTL				; ($10)
+portTR:			equ 1<<bitTR				; ($20)
+portTH:			equ 1<<bitTH				; ($40)
+portHL:			equ 1<<bitHL				; ($80)
 
 ; Joypad input
 bitUp:			equ 0

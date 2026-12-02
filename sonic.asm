@@ -377,7 +377,7 @@ SetupValues:	dc.w vreg_mode1					; VDP register start number
 
 GameProgram:
 		tst.w	(vdp_control_port).l			; clear write-pending flag in VDP (prevents issues if 68k was reset while writing a command to VDP)
-		btst	#6,(expansion_control).l		; has port C been initialized?
+		btst	#bitTH,(expansion_control).l		; has port C been initialized?
 		beq.s	CheckSumCheck				; if not, branch
 		cmpi.l	#'init',(v_init).w			; has checksum routine already run?
 		beq.w	GameInit				; if yes, branch
@@ -405,7 +405,7 @@ CheckSumOk:
 		dbf	d6,.clearRAM				; loop until done
 
 		move.b	(console_version).l,d0			; get hardware information from console
-		andi.b	#%11000000,d0				; filter to only overseas flag and PAL flag
+		andi.b	#sys_overseas|sys_pal,d0		; filter to only overseas flag and PAL flag
 		move.b	d0,(v_megadrive).w			; store region settings
 
 		move.l	#'init',(v_init).w			; set flag so checksum won't run again
@@ -669,7 +669,7 @@ VBlank:
 		; Wait here in a loop doing nothing for a while. This seems to be a pretty harsh attempt
 		; to push CRAM dots outside of the visible view area, due to Sonic 1 not using all
 		; the available screen space PAL offers, as they would otherwise be seen at the bottom.
-		btst	#6,(v_megadrive).w			; is Mega Drive PAL?
+		btst	#sys_pal_bit,(v_megadrive).w		; is Mega Drive PAL?
 		beq.s	.notPAL					; if not, branch
 		move.w	#$700,d0				; set to waste a bunch of cycles
 	.waitPAL:
@@ -730,7 +730,7 @@ VBlank_Lag:
 
 		; Same as in the opening block of the VBlank routine, this time during a lag frame.
 		; This only happens if the level is LZ (note, Sonic 2/3/&K would change this so it runs in any level).
-		btst	#6,(v_megadrive).w			; is Mega Drive PAL?
+		btst	#sys_pal_bit,(v_megadrive).w		; is Mega Drive PAL?
 		beq.s	.paletteTransfer			; if not, branch
 		move.w	#$700,d0				; set to waste a bunch of cycles
 	.waitPAL:
@@ -1078,7 +1078,7 @@ HBlank:
 JoypadInit:
 		stopZ80						; request Z80 stop on
 		waitZ80						; wait until it has stopped
-		moveq	#$40,d0					; prepare initialise value
+		moveq	#portTH,d0					; prepare initialise value
 		move.b	d0,(port_1_control).l			; init port 1 (joypad 1)
 		move.b	d0,(port_2_control).l			; init port 2 (joypad 2)
 		move.b	d0,(expansion_control).l		; init port 3 (expansion/extra)
@@ -1105,7 +1105,7 @@ ReadJoypads:
 		lsl.b	#2,d0					; move A and Start to topmost bits
 		andi.b	#%11000000,d0				; clear all other inputs from the poll
 
-		move.b	#$40,(a1)				; read D-Pad, B, and C input (TH poll high)
+		move.b	#portTH,(a1)				; read D-Pad, B, and C input (TH poll high)
 		nop						; wait a bit
 		nop						; ''
 		move.b	(a1),d1					; write D-Pad, B, and C input states to d1
