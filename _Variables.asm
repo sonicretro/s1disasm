@@ -372,7 +372,7 @@ v_ringbyte:		equ	v_rings+1			; low byte for rings
 v_time:			ds.l	1				; time
 v_timemin:		equ	v_time+1			; time - minutes
 v_timesec:		equ	v_time+2			; time - seconds
-v_timecent:		equ	v_time+3			; time - centiseconds
+v_timeframe:		equ	v_time+3			; time - frames
 v_score:		ds.l	1				; score
 			ds.b	2				; unused
 v_shield:		ds.b	1				; shield status (00 = no; 01 = yes)

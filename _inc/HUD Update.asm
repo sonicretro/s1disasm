@@ -37,7 +37,7 @@ HUD_Update:
 		bne.s	.chklives				; if yes, branch
 
 		; Each byte in v_time is treated individually in the format "00 0M SS FF", and it's updated right-to-left:
-		;   FF (v_timecent) = frame counter for one second (increments seconds after crossing 60 and resets to 00, used internally only)
+		;   FF (v_timeframe) = frame counter for one second (increments seconds after crossing 60 and resets to 00, used internally only)
 		;   SS (v_timesec)  = seconds (increments minutes after crossing 60 and resets to 00)
 		;   0M (v_timemin)  = minutes (can't ever go above 9 due to time overs, so high nibble is unused)
 		;   00              = unused (although it could be used for a hypothetical "hours" counter)
@@ -46,7 +46,7 @@ HUD_Update:
 		cmpi.l	#(9*$10000)+(59*$100)+59,(a1)+		; is the time 9:59:59? (and advance pointer by 4)
 		beq.s	TimeOver				; if yes, kill Sonic from a time over
 
-		addq.b	#1,-(a1)				; increment 1/60s counter (v_timecent)
+		addq.b	#1,-(a1)				; increment 1/60s counter (v_timeframe)
 		cmpi.b	#60,(a1)				; check if passed 60
 		blo.s	.chklives				; if not, branch (and skip updating time in VRAM entirely)
 		move.b	#0,(a1)					; reset 1/60s counter to 0
