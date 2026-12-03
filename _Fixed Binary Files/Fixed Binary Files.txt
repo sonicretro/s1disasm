@@ -10,6 +10,12 @@ _maps/
 
 	Realigned two of his walking sprites to accomodate for their graphical changes
 
+- Platforms (unused).asm
+	Shifted tile IDs to align with final GHZ art
+
+- Unused Switch.asm
+	Shifted tile IDs to align with final GHZ art
+
 artnem/
  - Sega Logo (REVXX).nem
 	Removed stray pixels
