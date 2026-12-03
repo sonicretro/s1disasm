@@ -3606,6 +3606,12 @@ End_LoadData:
 		moveq	#plcid_Ending,d0			; load ending sequence patterns (GHZ art, animals, etc.)
 		bsr.w	QuickPLC				; execute PLCs immediately (no queue)
 		jsr	(Hud_Base).l				; load basic HUD graphics (only in levels, not in the ending demos)
+	if FixBugs
+		; If the Ending Sequence is started from a level that had lampposts, it leads to
+		; incorrect start locations being used. This doesn't happen in the original game,
+		; as Final Zone had no lampposts whatsoever, but it can be a trap if any get added.
+		clr.b	(v_lastlamp).w				; clear lamppost counter
+	endif
 		bsr.w	LevelSizeLoad				; load level size and set default level boundaries
 		bsr.w	DeformLayers				; initialize background deformation
 		bset	#2,(v_fg_scroll_flags).w		; draw an extra column at the left side of the screen during level start
