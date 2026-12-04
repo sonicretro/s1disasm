@@ -4118,7 +4118,7 @@ Demo_EndGHZ2:	include	"demodata/Ending - GHZ2.asm"
 Map_GBall:	include	"_maps/GHZ Ball.asm"
 		include	"_incObj/1A, 53 Collapsing Ledges and Floors.asm" ; includes "SlopeObject_AssumeStoodOn" subroutine
 		include	"_incObj/1C GHZ, SYZ Scenery.asm"
-		include	"_incObj/1D Unused - Switch.asm"
+		include	"_incObj/1D Unused - Grass Switch.asm"
 		include	"_incObj/2A SBZ Small Door.asm"
 		include	"_incObj/sub SolidWall.asm"
 

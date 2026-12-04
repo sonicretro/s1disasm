@@ -50,7 +50,7 @@ id_RollingBall:		objptr	RollingBall		; 19
 id_CollapseLedge:	objptr	CollapseLedge		; 1A
 id_WaterSurface:	objptr	WaterSurface		; 1B
 id_Scenery:		objptr	Scenery			; 1C
-id_MagicSwitch:		objptr	MagicSwitch		; 1D
+id_GrassSwitch:		objptr	GrassSwitch		; 1D
 id_BallHog:		objptr	BallHog			; 1E
 id_Crabmeat:		objptr	Crabmeat		; 1F
 id_Cannonball:		objptr	Cannonball		; 20

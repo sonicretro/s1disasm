@@ -13,7 +13,7 @@ _maps/
 - Platforms (unused).asm
 	Shifted tile IDs to align with final GHZ art
 
-- Unused Switch.asm
+- Grass Switch.asm
 	Shifted tile IDs to align with final GHZ art
 
 artnem/
