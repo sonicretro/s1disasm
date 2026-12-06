@@ -13,7 +13,7 @@ HUD_Update:
 		beq.s	.chkrings				; if not, branch
 		clr.b	(f_scorecount).w			; clear update flag
 
-		locVRAM	(ArtTile_HUDScore)*tile_size,d0		; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_HUDScore*tile_size),d0	; set VRAM address
 		move.l	(v_score).w,d1				; load score
 		bsr.w	Hud_Score				; write score digits to VRAM
 
@@ -25,7 +25,7 @@ HUD_Update:
 	.notzero:
 		clr.b	(f_ringcount).w				; clear update flag
 
-		locVRAM	(ArtTile_HUDRings)*tile_size,d0		; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_HUDRings*tile_size),d0	; set VRAM address
 		moveq	#0,d1					; clear d1
 		move.w	(v_rings).w,d1				; load number of rings
 		bsr.w	Hud_Rings				; write rings digits
@@ -62,12 +62,12 @@ HUD_Update:
 		move.b	#9,(a1)					; force minutes to never exceed 9
 
 	.updatetime:
-		locVRAM	(ArtTile_HUDTimeMins)*tile_size,d0	; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_HUDTimeMins*tile_size),d0	; set VRAM address
 		moveq	#0,d1					; clear minutes
 		move.b	(v_timemin).w,d1			; load minutes
 		bsr.w	Hud_Mins				; write minutes digit to VRAM
 
-		locVRAM	(ArtTile_HUDTimeSecs)*tile_size,d0	; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_HUDTimeSecs*tile_size),d0	; set VRAM address
 		moveq	#0,d1					; clear d1
 		move.b	(v_timesec).w,d1			; load seconds
 		bsr.w	Hud_Secs				; write seconds digits to VRAM
@@ -83,7 +83,7 @@ HUD_Update:
 		beq.s	.finish					; if not, branch
 		clr.b	(f_endactbonus).w			; clear update flag
 
-		locVRAM	ArtTile_Bonuses*tile_size		; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_Bonuses*tile_size),(vdp_control_port).l	; set VRAM address
 		moveq	#0,d1					; clear d1
 		move.w	(v_timebonus).w,d1			; load time bonus
 		bsr.w	Hud_TimeRingBonus			; write time bonus digits to VRAM
@@ -126,13 +126,13 @@ HudDebug:
 	.notzero:
 		clr.b	(f_ringcount).w				; clear update flag
 
-		locVRAM	(ArtTile_HUDRings)*tile_size,d0		; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_HUDRings*tile_size),d0	; set VRAM address
 		moveq	#0,d1					; clear d1
 		move.w	(v_rings).w,d1				; load number of rings
 		bsr.w	Hud_Rings				; write rings digits
 
 .spritecounter:
-		locVRAM	(ArtTile_HUDTimeSecs)*tile_size,d0	; set VRAM address (replacing time seconds)
+		move.l	#vdpCmd(vram_write,ArtTile_HUDTimeSecs*tile_size),d0	; set VRAM address (replacing time seconds)
 		moveq	#0,d1					; clear d1
 		move.b	(v_spritecount).w,d1			; load "number of sprites rendered" count
 		bsr.w	Hud_Secs				; write digits to VRAM
@@ -148,7 +148,7 @@ HudDebug:
 		beq.s	.finish					; if not, branch
 		clr.b	(f_endactbonus).w			; clear update flag
 
-		locVRAM	ArtTile_Bonuses*tile_size		; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_Bonuses*tile_size),(vdp_control_port).l	; set VRAM address
 		moveq	#0,d1					; clear d1
 		move.w	(v_timebonus).w,d1			; load time bonus
 		bsr.w	Hud_TimeRingBonus			; write time bonus digits to VRAM
@@ -169,7 +169,7 @@ HudDebug:
 
 ; Hud_LoadZero:
 Hud_ResetRings:
-		locVRAM	(ArtTile_HUDRings)*tile_size		; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_HUDRings*tile_size),(vdp_control_port).l	; set VRAM address
 		lea	Hud_Base_Rings(pc),a2			; load rings digits initialization data
 		move.w	#(Hud_Base_End-Hud_Base_Rings)-1,d2	; write 3 digits
 		bra.s	Hud_Init_8x16Digits			; write digits to VRAM
@@ -182,7 +182,7 @@ Hud_Base:
 		lea	(vdp_data_port).l,a6			; set VDP data port
 		bsr.w	Hud_Lives				; write lives counter to VRAM
 
-		locVRAM	(ArtTile_HUDScore_E)*tile_size		; set VRAM address to the "E" in score
+		move.l	#vdpCmd(vram_write,ArtTile_HUDScore_E*tile_size),(vdp_control_port).l	; set VRAM address to the "E" in score
 		lea	Hud_Base_Score(pc),a2			; load HUD digits initialization data
 		move.w	#(Hud_Base_End-Hud_Base_Score)-1,d2	; write all digits for score, time, rings
 		; fall-through to Hud_Init_8x16Digits...
@@ -240,7 +240,7 @@ Hud_Base_End:	even
 ; ---------------------------------------------------------------------------
 
 HudDb_XY:
-		locVRAM	(ArtTile_HUDScore_E)*tile_size		; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_HUDScore_E*tile_size),(vdp_control_port).l	; set VRAM address
 		move.w	(v_screenposx).w,d1			; load camera x-position
 		swap	d1					; move it to upper word
 		move.w	(v_player+obX).w,d1			; load Sonic's x-position to lower word
@@ -352,7 +352,7 @@ Hud_Write_8x16Digits_SkipLeading:
 ; ---------------------------------------------------------------------------
 
 ContScrCounter:
-		locVRAM	ArtTile_Continue_Number*tile_size	; set VRAM start
+		move.l	#vdpCmd(vram_write,ArtTile_Continue_Number*tile_size),(vdp_control_port).l	; set VRAM start
 		lea	(vdp_data_port).l,a6			; set VDP port
 		lea	(Hud_10).l,a2				; affect two digits
 		moveq	#2-1,d6					; write two digits
@@ -535,7 +535,7 @@ Hud_Write_8x16Digits_ClearLeading:
 ; ---------------------------------------------------------------------------
 
 Hud_Lives:
-		locVRAM	(ArtTile_Lives_Counter_Num)*tile_size,d0 ; set VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_Lives_Counter_Num*tile_size),d0 ; set VRAM address
 		moveq	#0,d1					; clear d1
 		move.b	(v_lives).w,d1				; load number of lives
 		lea	(Hud_10).l,a2				; affect two digits

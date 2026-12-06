@@ -25,7 +25,7 @@ VBlank:
 		beq.s	VBlank_Lag				; if not, this is a lag frame, branch
 
 		move.w	(vdp_control_port).l,d0			; clear write-pending flag in VDP (prevents issues if 68k was reset while writing a command to VDP)
-		move.l	#$40000010,(vdp_control_port).l		; set VDP to VSRAM write mode
+		move.l	#vdpCmd(vsram_write,$0000),(vdp_control_port).l	; set VDP to VSRAM write mode
 		move.l	(v_scrposy_vdp).w,(vdp_data_port).l	; send screen y-axis pos. to VSRAM
 
 		; Wait here in a loop doing nothing for a while. This seems to be a pretty harsh attempt
@@ -104,10 +104,10 @@ VBlank_Lag:
 		waitZ80						; wait until Z80 has stopped
 		tst.b	(f_wtr_state).w				; is the screen completely underwater?
 		bne.s	.waterAbove 				; if not, branch
-		writeCRAM	v_palette,0			; write regular palette buffer to CRAM
+		dmaTransfer	cram,v_palette,0			; write regular palette buffer to CRAM
 		bra.s	.waterBelow				; skip over
 	.waterAbove:
-		writeCRAM	v_palette_water,0		; write water palette buffer to CRAM
+		dmaTransfer	cram,v_palette_water,0		; write water palette buffer to CRAM
 	.waterBelow:
 		move.w	(v_hblank_hreg).w,(a5)			; write HBlank trigger scan line for water palette swap to VDP
 		startZ80					; restart Z80
@@ -186,19 +186,19 @@ VBlank_Levels:
 
 		tst.b	(f_wtr_state).w				; is the screen completely underwater?
 		bne.s	.waterAbove 				; if not, branch
-		writeCRAM	v_palette,0			; write regular palette buffer to CRAM
+		dmaTransfer	cram,v_palette,0			; write regular palette buffer to CRAM
 		bra.s	.waterBelow				; skip over
 	.waterAbove:
-		writeCRAM	v_palette_water,0		; write water palette buffer to CRAM
+		dmaTransfer	cram,v_palette_water,0		; write water palette buffer to CRAM
 	.waterBelow:
 		move.w	(v_hblank_hreg).w,(a5)			; write HBlank trigger scan line for water palette swap to VDP
 
-		writeVRAM	v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
-		writeVRAM	v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
+		dmaTransfer	vram,v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
+		dmaTransfer	vram,v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
 
 		tst.b	(f_sonframechg).w			; has Sonic's sprite changed?
 		beq.s	.nochg					; if not, branch
-		writeVRAM	v_sgfx_buffer,ArtTile_Sonic*tile_size ; load new Sonic gfx
+		dmaTransfer	vram,v_sgfx_buffer,ArtTile_Sonic*tile_size ; load new Sonic gfx
 		move.b	#0,(f_sonframechg).w			; clear Sonic gfx update flag
 	.nochg:
 
@@ -250,16 +250,16 @@ VBlank_SpecialStage:
 		stopZ80						; request Z80 stop
 		waitZ80						; wait until Z80 has stopped
 		bsr.w	ReadJoypads				; read joypads and update buffered inputs in RAM
-		writeCRAM	v_palette,0			; write regular palette buffer to CRAM
-		writeVRAM	v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
-		writeVRAM	v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
+		dmaTransfer	cram,v_palette,0			; write regular palette buffer to CRAM
+		dmaTransfer	vram,v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
+		dmaTransfer	vram,v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
 		startZ80					; restart Z80
 
 		bsr.w	PalCycle_SS				; advance special stage palette cycle and animate bird/fish graphics
 
 		tst.b	(f_sonframechg).w			; has Sonic's sprite changed?
 		beq.s	.nochg					; if not, branch
-		writeVRAM	v_sgfx_buffer,ArtTile_Sonic*tile_size ; load new Sonic gfx
+		dmaTransfer	vram,v_sgfx_buffer,ArtTile_Sonic*tile_size ; load new Sonic gfx
 		move.b	#0,(f_sonframechg).w			; clear Sonic gfx update flag
 	.nochg:
 
@@ -284,19 +284,19 @@ VBlank_Ending:
 
 		tst.b	(f_wtr_state).w				; is the screen completely underwater?
 		bne.s	.waterAbove 				; if not, branch
-		writeCRAM	v_palette,0			; write regular palette buffer to CRAM
+		dmaTransfer	cram,v_palette,0			; write regular palette buffer to CRAM
 		bra.s	.waterBelow				; skip over
 	.waterAbove:
-		writeCRAM	v_palette_water,0		; write water palette buffer to CRAM
+		dmaTransfer	cram,v_palette_water,0		; write water palette buffer to CRAM
 	.waterBelow:
 		move.w	(v_hblank_hreg).w,(a5)			; write HBlank trigger scan line for water palette swap to VDP
 
-		writeVRAM	v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
-		writeVRAM	v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
+		dmaTransfer	vram,v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
+		dmaTransfer	vram,v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
 
 		tst.b	(f_sonframechg).w			; has Sonic's sprite changed?
 		beq.s	.nochg					; if not, branch
-		writeVRAM	v_sgfx_buffer,ArtTile_Sonic*tile_size ; load new Sonic gfx
+		dmaTransfer	vram,v_sgfx_buffer,ArtTile_Sonic*tile_size ; load new Sonic gfx
 		move.b	#0,(f_sonframechg).w			; clear Sonic gfx update flag
 	.nochg:
 
@@ -347,14 +347,14 @@ VBlank_Continue:
 		waitZ80						; wait until Z80 has stopped
 		bsr.w	ReadJoypads				; read joypads and update buffered inputs in RAM
 
-		writeCRAM	v_palette,0			; write regular palette buffer to CRAM
-		writeVRAM	v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
-		writeVRAM	v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
+		dmaTransfer	cram,v_palette,0			; write regular palette buffer to CRAM
+		dmaTransfer	vram,v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
+		dmaTransfer	vram,v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
 		startZ80					; restart Z80
 
 		tst.b	(f_sonframechg).w			; has Sonic's sprite changed?
 		beq.s	.nochg					; if not, branch
-		writeVRAM	v_sgfx_buffer,ArtTile_Sonic*tile_size ; load new Sonic gfx
+		dmaTransfer	vram,v_sgfx_buffer,ArtTile_Sonic*tile_size ; load new Sonic gfx
 		move.b	#0,(f_sonframechg).w			; clear Sonic gfx update flag
 	.nochg:
 
@@ -377,14 +377,14 @@ VBlank_StandardTransfers:
 
 		tst.b	(f_wtr_state).w				; is the screen completely underwater?
 		bne.s	.waterAbove 				; if not, branch
-		writeCRAM	v_palette,0			; write regular palette buffer to CRAM
+		dmaTransfer	cram,v_palette,0			; write regular palette buffer to CRAM
 		bra.s	.waterBelow				; skip over
 	.waterAbove:
-		writeCRAM	v_palette_water,0		; write water palette buffer to CRAM
+		dmaTransfer	cram,v_palette_water,0		; write water palette buffer to CRAM
 	.waterBelow:
 
-		writeVRAM	v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
-		writeVRAM	v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
+		dmaTransfer	vram,v_spritetablebuffer,vram_sprites  ; transfer sprite buffer table to actual sprites VRAM
+		dmaTransfer	vram,v_hscrolltablebuffer,vram_hscroll ; transfer H-scroll buffer table to actual H-scroll VRAM
 
 		startZ80					; restart Z80
 		rts						; return
@@ -407,7 +407,7 @@ HBlank:
 		movem.l	a0-a1,-(sp)				; backup a0 and a1 registers
 		lea	(vdp_data_port).l,a1			; load VDP data port to a1
 		lea	(v_palette_water).w,a0			; get water palette from RAM
-		move.l	#$C0000000,4(a1)			; set VDP to CRAM write
+		move.l	#vdpCmd(cram_write,$0000),4(a1)		; set VDP to CRAM write
 		rept (4*$10)/2					; overwrite full palette (4 rows, 2 colors per move)
 			move.l	(a0)+,(a1)			; move water palette to CRAM
 		endr						; repeat at assembly time

@@ -12,7 +12,7 @@ LoadTilesAsYouMove_BGOnly:
 		lea	(v_bg1_scroll_flags).w,a2		; load background redraw flags
 		lea	(v_bgscreenposx).w,a3			; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
-		move.w	#$6000,d2				; prepare VDP $E000 (BG plane) VRAM setting
+		move.w	#(vram_write>>16)+(vram_bg-vram_fg),d2	; prepare VDP $E000 (BG plane) VRAM setting
 		bsr.w	DrawBG_Top				; draw the top section of the BG
 
 		lea	(v_bg2_scroll_flags).w,a2		; load background redraw flags
@@ -36,7 +36,7 @@ LoadTilesAsYouMove:
 		lea	(v_bg1_scroll_flags_dup).w,a2		; load background redraw flags
 		lea	(v_bgscreenposx_dup).w,a3		; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
-		move.w	#$6000,d2				; prepare VDP $E000 (BG plane) VRAM setting
+		move.w	#(vram_write>>16)+(vram_bg-vram_fg),d2	; prepare VDP $E000 (BG plane) VRAM setting
 		bsr.w	DrawBG_Top				; draw the top section of the BG
 
 		lea	(v_bg2_scroll_flags_dup).w,a2		; load background redraw flags
@@ -53,7 +53,7 @@ LoadTilesAsYouMove:
 		lea	(v_fg_scroll_flags_dup).w,a2		; load foreground redraw flags
 		lea	(v_screenposx_dup).w,a3			; load foreground position data
 		lea	(v_lvllayout_fg).w,a4			; load foreground layout
-		move.w	#$4000,d2				; prepare VDP $C000 (FG plane) VRAM setting
+		move.w	#vram_write>>16,d2			; prepare VDP $C000 (FG plane) VRAM setting
 
 ; ---------------------------------------------------------------------------
 ; Drawing FG block strips
@@ -494,7 +494,7 @@ DrawBG_XPosCopy_Ptrs:
 ; locj_6FEC:
 DrawBG_ColumnForBGIndex:
 		moveq	#((screen_height+16+16)/16)-1,d6	; prepare number of blocks (entire height of the screen + two extra rows)
-		move.l	#$800000,d7				; prepare plane row advance rate ($80 bytes per row for *512 plane width)
+		move.l	#(plane_width*2)<<16,d7			; prepare plane row advance rate ($80 bytes per row for *512 plane width)
 
 ; locj_6FF4:
 .nextBlock:
@@ -545,7 +545,7 @@ DrawBlocks_LR:
 
 ; DrawBlocks_X_Alt: DrawRow_Partial:
 DrawBlocks_LR_2:
-		move.l	#$800000,d7				; prepare plane row advance rate ($80 bytes per row for *512 plane width)
+		move.l	#(plane_width*2)<<16,d7			; prepare plane row advance rate ($80 bytes per row for *512 plane width)
 		move.l	d0,d1					; store VDP plane address
 
 	.nextBlock:
@@ -569,7 +569,7 @@ DrawBlocks_LR_2:
 
 ; DrawTiles_LR_3: DrawRow_IgnoreX:
 DrawBlocks_LR_3:
-		move.l	#$800000,d7				; prepare plane row advance rate ($80 bytes per row for *512 plane width)
+		move.l	#(plane_width*2)<<16,d7			; prepare plane row advance rate ($80 bytes per row for *512 plane width)
 		move.l	d0,d1					; store VDP plane address
 
 	.nextBlock:
@@ -611,7 +611,7 @@ DrawBlocks_TB:
 
 ; DrawBlocks_Y_Alt: DrawColumn_Partial:
 DrawBlocks_TB_2:
-		move.l	#$800000,d7				; prepare plane row advance rate ($80 bytes per row for * 512 plane width)
+		move.l	#(plane_width*2)<<16,d7			; prepare plane row advance rate ($80 bytes per row for * 512 plane width)
 		move.l	d0,d1					; store VDP plane address
 
 	.nextBlock:
@@ -878,14 +878,14 @@ LoadTilesFromStart:
 
 		lea	(v_screenposx).w,a3			; load foreground position data
 		lea	(v_lvllayout_fg).w,a4			; load foreground layout
-		move.w	#$4000,d2				; prepare VDP $C000 (FG plane) VRAM setting
+		move.w	#vram_write>>16,d2			; prepare VDP $C000 (FG plane) VRAM setting
 		bsr.s	DrawChunks				; draw level data to FG plane ($C000)
 
 	; --- Background ---
 
 		lea	(v_bgscreenposx).w,a3			; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
-		move.w	#$6000,d2				; prepare VDP $E000 (BG plane) VRAM setting
+		move.w	#(vram_write>>16)+(vram_bg-vram_fg),d2	; prepare VDP $E000 (BG plane) VRAM setting
 
 		tst.b	(v_zone).w				; is current zone GHZ? (zone ID = 0)
 		beq.w	Draw_GHZ_BG				; if yes, branch to custom GHZ BG draw logic

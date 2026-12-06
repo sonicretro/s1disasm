@@ -12,7 +12,7 @@ SS_BGLoad:
 		move.w	#ArtTile_SS_Background_Fish|Tile_Pal3,d0 ; add this to each tile
 		bsr.w	EniDec					; decompress fish/bird mappings to RAM
 
-		locVRAM	ArtTile_SS_Plane_1*tile_size+$1000,d3	; d3 = VDP address for $5000 in VRAM
+		move.l	#vdpCmd(vram_write,ArtTile_SS_Plane_1*tile_size+$1000),d3	; d3 = VDP address for $5000 in VRAM
 		lea	(v_ram_start+(ssbg_animalsize*ssbg_animalsize*2)).l,a2
 		moveq	#7-1,d7					; number of canvases for frames of bird/fish and in-between
 
@@ -67,8 +67,8 @@ SS_BGLoad:
 		move.w	#ArtTile_SS_Background_Clouds|Tile_Pal3,d0
 		bsr.w	EniDec					; decompress to buffer in RAM
 
-		copyTilemap	v_ram_start,ArtTile_SS_Plane_5*tile_size,64,32		; copy tilemap for bubbles to VRAM
-		copyTilemap	v_ram_start,ArtTile_SS_Plane_5*tile_size+$1000,64,64	; copy tilemap for clouds to VRAM
+		copyTilemap	v_ram_start,ArtTile_SS_Plane_5*tile_size,0,0,plane_width,plane_height	; copy tilemap for bubbles to VRAM
+		copyTilemap	v_ram_start,ArtTile_SS_Plane_5*tile_size+$1000,0,0,plane_width,plane_height*2	; copy tilemap for clouds to VRAM
 
 		rts
 
@@ -118,7 +118,7 @@ PalCycle_SS:
 		move.w	#vreg_bgvram,d0				; VDP register - BG nametable address
 		move.b	(a0)+,d0				; apply address from list
 		move.w	d0,(a6)					; send VDP instruction
-		move.l	#$40000010,(vdp_control_port).l		; set VDP to VSRAM write mode
+		move.l	#vdpCmd(vsram_write,$0000),(vdp_control_port).l	; set VDP to VSRAM write mode
 		move.l	(v_scrposy_vdp).w,(vdp_data_port).l	; update VSRAM
 
 		; Palette cycle index

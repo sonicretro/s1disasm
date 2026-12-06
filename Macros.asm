@@ -4,61 +4,64 @@
 ; ---------------------------------------------------------------------------
 
 ; ---------------------------------------------------------------------------
-; Set a VRAM address via the VDP control port.
-; input: 16-bit VRAM address, control port (default is (vdp_control_port).l)
+; Generates a VDP command
+; input: VDP command type, 16-bit VRAM/CRAM/VSRAM address
 ; ---------------------------------------------------------------------------
 
-locVRAM:	macro loc,controlport=(vdp_control_port).l
-		move.l	#($40000000+(((loc)&$3FFF)<<16)+(((loc)&$C000)>>14)),controlport
-		endm
+vdpCmd:		function cmd,destination, (cmd|((destination&$3FFF)<<16)+((destination&$C000)>>14))
 
 ; ---------------------------------------------------------------------------
-; DMA copy data from 68K (ROM/RAM) to the VRAM
-; input: source, length, destination
+; DMA transfer from 68K (ROM/RAM) to the VDP
+; input: DMA type, source, destination address
 ; ---------------------------------------------------------------------------
 
-writeVRAM:	macro source,destination
-		lea	(vdp_control_port).l,a5
-		move.l	#vreg_dmalen|((((source_end-source)>>1)&$FF00)<<8)|(((source_end-source)>>1)&$FF),(a5)
-		move.l	#vreg_dmasrc|(((source>>1)&$FF00)<<8)|((source>>1)&$FF),(a5)
-		move.w	#vreg_dmamode|((((source>>1)&$FF0000)>>16)&$7F),(a5)
-		move.w	#$4000+((destination)&$3FFF),(a5)
-		move.w	#$80+(((destination)&$C000)>>14),(v_vdp_buffer2).w
-		move.w	(v_vdp_buffer2).w,(a5)
-		endm
-
-; ---------------------------------------------------------------------------
-; DMA copy data from 68K (ROM/RAM) to the CRAM
-; input: source, length, destination
-; ---------------------------------------------------------------------------
-
-writeCRAM:	macro source,destination
-		lea	(vdp_control_port).l,a5
-		move.l	#vreg_dmalen|((((source_end-source)>>1)&$FF00)<<8)|(((source_end-source)>>1)&$FF),(a5)
-		move.l	#vreg_dmasrc|(((source>>1)&$FF00)<<8)|((source>>1)&$FF),(a5)
-		move.w	#vreg_dmamode|((((source>>1)&$FF0000)>>16)&$7F),(a5)
-		move.w	#$C000+(destination&$3FFF),(a5)
-		move.w	#$80+((destination&$C000)>>14),(v_vdp_buffer2).w
-		move.w	(v_vdp_buffer2).w,(a5)
+dmaTransfer:	macro type,source,destination
+		lea	(vdp_control_port).l,a5			; load VDP control port
+		move.l	#vreg_dmalen|((((source_end-source)>>1)&$FF00)<<8)|(((source_end-source)>>1)&$FF),(a5)	; set DMA length
+		move.l	#vreg_dmasrc|(((source>>1)&$FF00)<<8)|((source>>1)&$FF),(a5)	; set DMA source address
+		move.w	#vreg_dmamode|((((source>>1)&$FF0000)>>16)&$7F),(a5)	; set DMA mode to transfer and upper byte of source
+		move.w	#(vdpCmd(type_dma,destination))>>16,(a5)	; write first half of DMA command to the VDP
+		move.w	#(vdpCmd(type_dma,destination))&$FFFF,(v_vdp_buffer2).w	; write second half of DMA command to RAM to get around a bug
+		move.w	(v_vdp_buffer2).w,(a5)			; send second half of DMA command to the VDP
 		endm
 
 ; ---------------------------------------------------------------------------
 ; DMA fill VRAM with a value
-; input: value, length, destination
+; input: value, destination VRAM address, end VRAM address
 ; ---------------------------------------------------------------------------
 
-fillVRAM:	macro byte,start,end
-		lea	(vdp_control_port).l,a5
-		move.w	#vreg_autoinc|1,(a5) ; Set increment to 1, since DMA fill writes bytes
-		move.l	#vreg_dmalen|((((end)-(start)-1)&$FF00)<<8)|(((end)-(start)-1)&$FF),(a5)
-		move.w	#vreg_dmamode|%10<<6,(a5)
-		move.l	#$40000080+(((start)&$3FFF)<<16)+(((start)&$C000)>>14),(a5)
-		move.w	#(byte)|(byte)<<8,(vdp_data_port).l
-.wait:		move.w	(a5),d1
-		btst	#vdp_dma_bit,d1
-		bne.s	.wait
-		move.w	#vreg_autoinc|2,(a5) ; Set increment back to 2, since the VDP usually operates on words
+dmaFill:	macro value,destination,end
+		lea	(vdp_control_port).l,a5			; load VDP control port
+		move.w	#vreg_autoinc|1,(a5)			; set auto-increment to byte size since DMA fills work in bytes
+		move.l	#vreg_dmalen|((((end)-(destination)-1)&$FF00)<<8)|(((end)-(destination)-1)&$FF),(a5)	; set DMA length
+		move.w	#vreg_dmamode|%10<<6,(a5)		; set DMA mode to fill
+		move.l	#vdpCmd(vram_dma,destination),(a5)	; write DMA command to the VDP
+		move.w	#(value)|(value)<<8,(vdp_data_port).l	; write 2 pairs of byte values to the VDP
+.wait:		move.w	(a5),d1					; get the VDP status
+		btst	#vdp_dma_bit,d1				; is the DMA still in progress?
+		bne.s	.wait					; if so, wait
+		move.w	#vreg_autoinc|2,(a5)			; restore auto-increment to word sized
 		endm
+
+; ---------------------------------------------------------------------------
+; DMA copy VRAM section to VRAM
+; input: source VRAM address, destination VRAM address, end VRAM address
+; ---------------------------------------------------------------------------
+
+dmaCopy:	macro source,destination,end
+		lea	(vdp_control_port).l,a5			; load VDP control port
+		move.w	#vreg_autoinc|1,(a5)			; set auto-increment to byte size since DMA copies work in bytes
+		move.l	#vreg_dmalen|((((end)-(destination)-1)&$FF00)<<8)|(((end)-(destination)-1)&$FF),(a5)	; set DMA length
+		move.l	#vreg_dmasrc|((source&$FF00)<<8)|(source&$FF),(a5)	; set DMA source address
+		move.w	#vreg_dmamode|%11<<6,(a5)		; set DMA mode to copy
+		move.l	#vdpCmd($C0,destination),(a5)		; write read/DMA command to the VDP
+.wait:		move.w	(a5),d1					; get the VDP status
+		btst	#vdp_dma_bit,d1				; is the DMA still in progress?
+		bne.s	.wait					; if so, wait
+		move.w	#vreg_autoinc|2,(a5)			; restore auto-increment to word sized
+		endm
+
+; ---------------------------------------------------------------------------
 
 ; ---------------------------------------------------------------------------
 ; Fill portion of RAM with 0
@@ -90,14 +93,14 @@ clearRAM:	macro startAddress,endAddress
 
 ; ---------------------------------------------------------------------------
 ; Copy a tilemap from 68K (ROM/RAM) to the VRAM without using DMA
-; input: source, destination, width [cells], height [cells]
+; input: source, base VRAM address, X tile position, Y tile position, width [cells], height [cells]
 ; ---------------------------------------------------------------------------
 
-copyTilemap:	macro source,destination,width,height
+copyTilemap:	macro source,base,xpos,ypos,xsize,ysize
 		lea	(source).l,a1
-		locVRAM	destination,d0
-		moveq	#(width)-1,d1
-		moveq	#(height)-1,d2
+		move.l	#vdpCmd(vram_write,(base+(xpos*2)+(ypos*(plane_width*2)))),d0
+		moveq	#(xsize)-1,d1
+		moveq	#(ysize)-1,d2
 		bsr.w	TilemapToVRAM
 		endm
 

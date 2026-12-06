@@ -54,7 +54,7 @@ AniArt_GHZ_Waterfall:
 		beq.s	.isFrame0				; branch if frame 0
 		lea	.size*tile_size(a1),a1			; use graphics for frame 1
 	.isFrame0:
-		locVRAM	ArtTile_GHZ_Waterfall*tile_size		; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_GHZ_Waterfall*tile_size),(vdp_control_port).l	; VRAM address
 		move.w	#.size-1,d1				; number of 8x8 tiles
 		bra.w	LoadTiles				; transfer tiles to VRAM
 ; ===========================================================================
@@ -73,7 +73,7 @@ AniArt_GHZ_Bigflower:
 		beq.s	.isFrame0				; branch if frame 0
 		lea	.size*tile_size(a1),a1			; use graphics for frame 1
 	.isFrame0:
-		locVRAM	ArtTile_GHZ_Big_Flower_1*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_GHZ_Big_Flower_1*tile_size),(vdp_control_port).l	; VRAM address
 		move.w	#.size-1,d1				; number of 8x8 tiles
 		bra.w	LoadTiles				; transfer tiles to VRAM
 ; ===========================================================================
@@ -97,7 +97,7 @@ AniArt_GHZ_Smallflower:
 		move.w	d0,d1					; multiply that by 3 (i.e. frame num times 12 * $20)
 		add.w	d0,d0					; ''
 		add.w	d1,d0					; ''
-		locVRAM	ArtTile_GHZ_Small_Flower*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_GHZ_Small_Flower*tile_size),(vdp_control_port).l	; VRAM address
 		lea	(Art_GhzFlower2).l,a1			; load small flower patterns
 		lea	(a1,d0.w),a1				; jump to appropriate tile
 		move.w	#.size-1,d1				; number of 8x8 tiles
@@ -138,7 +138,7 @@ AniArt_MZ_Lava:
 		move.b	d0,(v_lani0_frame).w			; set new frame
 		mulu.w	#.size*tile_size,d0			; multiply frame by size of tiles in VRAM
 		adda.w	d0,a1					; jump to appropriate tile
-		locVRAM	ArtTile_MZ_Animated_Lava*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_MZ_Animated_Lava*tile_size),(vdp_control_port).l	; VRAM address
 		move.w	#.size-1,d1				; number of 8x8 tiles
 		bsr.w	LoadTiles				; transfer tiles to VRAM
 ; ---------------------------------------------------------------------------
@@ -153,7 +153,7 @@ AniArt_MZ_Magma:
 		lea	(Art_MzLava2).l,a4			; load magma gfx
 		ror.w	#7,d0					; multiply frame num by $200
 		adda.w	d0,a4					; jump to appropriate tile
-		locVRAM	ArtTile_MZ_Animated_Magma*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_MZ_Animated_Magma*tile_size),(vdp_control_port).l	; VRAM address
 		moveq	#0,d3					; clear d3
 		move.b	(v_lani1_frame).w,d3			; get current frame ID
 		addq.b	#1,(v_lani1_frame).w			; increment frame counter (unused)
@@ -189,7 +189,7 @@ AniArt_MZ_Torch:
 		andi.b	#3,(v_lani3_frame).w			; there are 3 frames
 		mulu.w	#.size*tile_size,d0			; multiply frame by size of tiles in VRAM
 		adda.w	d0,a1					; jump to appropriate tile
-		locVRAM	ArtTile_MZ_Torch*tile_size		; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_MZ_Torch*tile_size),(vdp_control_port).l	; VRAM address
 		move.w	#.size-1,d1				; number of 8x8 tiles
 		bra.w	LoadTiles				; transfer tiles to VRAM
 ; ---------------------------------------------------------------------------
@@ -223,7 +223,7 @@ AniArt_SBZ_Pollution:
 
 		move.b	#8-1,(v_lani0_time).w			; time to display each frame
 		lea	(Art_SbzSmoke).l,a1			; load smoke patterns
-		locVRAM	ArtTile_SBZ_Smoke_Puff_1*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_SBZ_Smoke_Puff_1*tile_size),(vdp_control_port).l	; VRAM address
 		move.b	(v_lani0_frame).w,d0			; get current frame ID
 		addq.b	#1,(v_lani0_frame).w			; increment frame counter
 		andi.w	#7,d0					; there are 8 frames
@@ -263,7 +263,7 @@ AniArt_SBZ_Pollution:
 
 		move.b	#8-1,(v_lani1_time).w			; time to display each frame
 		lea	(Art_SbzSmoke).l,a1			; load smoke patterns
-		locVRAM	ArtTile_SBZ_Smoke_Puff_2*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_SBZ_Smoke_Puff_2*tile_size),(vdp_control_port).l	; VRAM address
 		move.b	(v_lani1_frame).w,d0			; get current frame ID
 		addq.b	#1,(v_lani1_frame).w			; increment frame counter
 		andi.w	#7,d0					; there are 8 frames
@@ -309,12 +309,12 @@ AniArt_Ending_BigFlower:
 		lea	.size*tile_size(a1),a1			; load second frame
 		lea	.size*tile_size(a2),a2			; ''
 	.isFrame0:
-		locVRAM	ArtTile_GHZ_Big_Flower_1*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_GHZ_Big_Flower_1*tile_size),(vdp_control_port).l	; VRAM address
 		move.w	#.size-1,d1				; number of 8x8 tiles
 		bsr.w	LoadTiles				; transfer tiles to VRAM
 
 		movea.l	a2,a1					; load sunflower (wall) art address
-		locVRAM	ArtTile_GHZ_Big_Flower_2*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_GHZ_Big_Flower_2*tile_size),(vdp_control_port).l	; VRAM address
 		move.w	#.size-1,d1				; number of 8x8 tiles
 		bra.w	LoadTiles				; transfer tiles to VRAM
 ; ===========================================================================
@@ -334,7 +334,7 @@ AniArt_Ending_SmallFlower:
 		move.w	d0,d1					; multiply that by 3 (i.e. frame num times 12 * $20)
 		add.w	d0,d0					; ''
 		add.w	d1,d0					; ''
-		locVRAM	ArtTile_GHZ_Small_Flower*tile_size	; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_GHZ_Small_Flower*tile_size),(vdp_control_port).l	; VRAM address
 		lea	(Art_GhzFlower2).l,a1			; load small flower patterns
 		lea	(a1,d0.w),a1				; jump to appropriate tile
 		move.w	#.size-1,d1				; number of 8x8 tiles
@@ -357,7 +357,7 @@ AniArt_Ending_Flower3:
 		move.b	AniArt_Ending_Flower3_sequence(pc,d0.w),d0 ; get actual frame num from sequence data
 		lsl.w	#8,d0					; multiply by $100
 		add.w	d0,d0					; multiply by 2
-		locVRAM	ArtTile_GHZ_Flower_3*tile_size		; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_GHZ_Flower_3*tile_size),(vdp_control_port).l	; VRAM address
 		lea	(v_256x256_def+$4C*chunk_size).w,a1	; load special flower patterns from RAM (overwriting unused chunk RAM)
 		lea	(a1,d0.w),a1				; jump to appropriate tile
 		move.w	#.size-1,d1				; number of 8x8 tiles
@@ -381,7 +381,7 @@ AniArt_Ending_Flower4:
 		move.b	AniArt_Ending_Flower4_sequence(pc,d0.w),d0 ; get actual frame num from sequence data
 		lsl.w	#8,d0					; multiply by $100
 		add.w	d0,d0					; multiply by 2
-		locVRAM	ArtTile_GHZ_Flower_4*tile_size		; VRAM address
+		move.l	#vdpCmd(vram_write,ArtTile_GHZ_Flower_4*tile_size),(vdp_control_port).l	; VRAM address
 		lea	(v_256x256_def+$4F*chunk_size).w,a1	; load special flower patterns from RAM (overwriting unused chunk RAM)
 		lea	(a1,d0.w),a1				; jump to appropriate tile
 		move.w	#.size-1,d1				; number of 8x8 tiles
@@ -593,7 +593,7 @@ AniArt_GiantRing:
 		addi.w	#ArtTile_Giant_Ring*tile_size,d0	; advance to starting VRAM address of giant ring
 		lsl.l	#2,d0					; push upper address bits into upper word
 		lsr.w	#2,d0					; send rest back
-		ori.w	#$4000,d0				; set VDP mode bits (VRAM write mode)
+		ori.w	#vram_write>>16,d0			; set VDP mode bits (VRAM write mode)
 		swap	d0					; align for VDP in order
 		move.l	d0,4(a6)				; send VDP command (write to VRAM at address contained in v_gfxbigring)
 

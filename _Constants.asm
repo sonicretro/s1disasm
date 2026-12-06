@@ -127,6 +127,19 @@ vdp_vint:		equ 1<<vdp_vint_bit
 vdp_full:		equ 1<<vdp_full_bit
 vdp_empty:		equ 1<<vdp_empty_bit
 
+; VDP commands
+vram_read:		equ $00000000
+cram_read:		equ $00000020
+vsram_read:		equ $00000010
+
+vram_write:		equ $40000000
+cram_write:		equ $C0000000
+vsram_write:		equ $40000010
+
+vram_dma:		equ $40000080
+cram_dma:		equ $C0000080
+vsram_dma:		equ $40000090
+
 ; VDP registers
 vreg_mode1:		equ $8000				; mode 1 options register
 vreg_mode2:		equ $8100				; mode 2 options register
@@ -167,7 +180,9 @@ screen_height:		equ 224					; vertical size of screen
 
 tile_size:		equ 8*8/2				; size of a single 8x8 tile
 chunk_size:		equ $200				; size of a single 256x256 chunk
-plane_size_64x32:	equ 64*32*2				; size of plane in 512x256 mode
+plane_width:		equ 64					; size of plane width
+plane_height:		equ 32					; size of plane height
+plane_size:		equ plane_width*plane_height*2		; size of plane in 512x256 mode
 
 layout_row_interlaced:	equ $40					; size of a single level layout row (FG/BG alternating)
 layout_row:		equ layout_row_interlaced*2		; size of a single level layout row (skipping over other plane)
