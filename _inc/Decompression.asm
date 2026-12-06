@@ -399,7 +399,7 @@ ProcessPLC:
 		lea	(vdp_control_port).l,a4			; load VDP control port address
 		lsl.l	#2,d0					; get address MSB bits and send to LSB of long-word
 		lsr.w	#2,d0					; send rest back
-		ori.w	#$4000,d0				; set mode bits
+		ori.w	#vram_write>>16,d0			; set mode bits
 		swap	d0					; align for VDP port
 		move.l	d0,(a4)					; set VDP address/mode
 		subq.w	#4,a4					; move a4 down to VDP data port
@@ -480,7 +480,7 @@ QuickPLC:
 		move.w	(a1)+,d0				; load VRAM dump address
 		lsl.l	#2,d0					; get address MSB bits and send to LSB of long-word
 		lsr.w	#2,d0					; send rest back
-		ori.w	#$4000,d0				; set mode bits
+		ori.w	#vram_write>>16,d0			; set mode bits
 		swap	d0					; align for VDP port
 		move.l	d0,(vdp_control_port).l			; set VDP address/mode
 		bsr.w	NemDec					; decompress the entire entry

@@ -321,7 +321,7 @@ SetupValues:	dc.w vreg_mode1					; VDP register start number
 		dc.w $0000					; VDP $95/96 - DMA source
 		dc.b $80					; VDP $97 - DMA fill VRAM
 	SetupValues_VDP_End:
-		dc.l $40000080					; DMA fill destination (VRAM 0000)
+		dc.l vdpCmd(vram_dma,$0000)			; DMA fill destination (VRAM 0000)
 
 	SetupValues_Z80:
 		; Z80 instructions (not the sound driver; that gets loaded later)
@@ -362,8 +362,8 @@ SetupValues:	dc.w vreg_mode1					; VDP register start number
 
 		dc.w vreg_mode2|%00000100			; VDP display mode
 		dc.w vreg_autoinc|2				; VDP increment
-		dc.l $C0000000					; CRAM write mode
-		dc.l $40000010					; VSRAM address 0
+		dc.l vdpCmd(cram_write,$0000)			; CRAM write mode
+		dc.l vdpCmd(vsram_write,$0000)			; VSRAM address 0
 
 	SetupValues_PSG:
 		dc.b $9F, $BF, $DF, $FF				; values for PSG channel volumes
@@ -502,7 +502,7 @@ VDPSetupGame:
 		move.w	#vreg_hintrate|screen_height-1,(v_hblank_hreg).w	; HBlank every 224th scanline
 
 		moveq	#cBlack,d0				; set d0 to 0 (black)
-		move.l	#$C0000000,(vdp_control_port).l		; set VDP to CRAM write
+		move.l	#vdpCmd(cram_write,$0000),(vdp_control_port).l	; set VDP to CRAM write
 		move.w	#($80)/2-1,d7				; set repeat times to cover full CRAM
 .clrCRAM:
 		move.w	d0,(a1)					; clear colours
@@ -511,7 +511,7 @@ VDPSetupGame:
 		clr.l	(v_scrposy_vdp).w			; clear single vertical scroll buffer
 		clr.l	(v_scrposx_vdp).w			; clear single horizontal scroll buffer
 		move.l	d1,-(sp)				; store d1 data in the stack for now
-		fillVRAM 0,0,$10000				; clear the entirety of VRAM
+		dmaFill	0,0,$10000				; clear the entirety of VRAM
 		move.l	(sp)+,d1				; reload d1 data back out of the stack
 		rts						; return
 ; End of function VDPSetupGame
@@ -554,8 +554,8 @@ VDPSetupArray_End:
 ; ---------------------------------------------------------------------------
 
 ClearScreen:
-		fillVRAM 0, vram_fg, vram_fg+plane_size_64x32	; clear foreground namespace
-		fillVRAM 0, vram_bg, vram_bg+plane_size_64x32	; clear background namespace
+		dmaFill	0,vram_fg,vram_fg+plane_size		; clear foreground namespace
+		dmaFill	0,vram_bg,vram_bg+plane_size		; clear background namespace
 
 	if Revision=0
 		move.l	#0,(v_scrposy_vdp).w			; clear single vertical scroll buffer
@@ -627,7 +627,7 @@ DACDriverLoad:
 
 TilemapToVRAM:
 		lea	(vdp_data_port).l,a6			; load VDP data port address
-		move.l	#$800000,d4				; prepare plane width size for VDP address advancing (row)
+		move.l	#(plane_width*2)<<16,d4			; prepare plane width size for VDP address advancing (row)
 
 Tilemap_Line:
 		move.l	d0,4(a6)				; set the VDP the VRAM write mode with address
@@ -697,7 +697,7 @@ GM_Sega:
 		disable_display					; disable screen output
 		bsr.w	ClearScreen				; wipe the screen
 
-		locVRAM	ArtTile_Sega_Tiles*tile_size		; set target VRAM location for Sega logo patterns
+		move.l	#vdpCmd(vram_write,ArtTile_Sega_Tiles*tile_size),(vdp_control_port).l	; set target VRAM location for Sega logo patterns
 		lea	(Nem_SegaLogo).l,a0			; load Sega logo patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
@@ -705,13 +705,13 @@ GM_Sega:
 		lea	(Eni_SegaLogo).l,a0			; load Sega logo mappings
 		move.w	#ArtTile_Sega_Tiles,d0			; set art tile for Sega screen mappings
 		bsr.w	EniDec					; decompress Enigma-compressed mappings to RAM buffer
-		copyTilemap v_ram_start,vram_bg+$510,24,8	; transfer decompressed patterns to VRAM (BG plane, light scanning effect)
-		copyTilemap v_ram_start+24*8*2,vram_fg,40,28	; transfer decompressed patterns to VRAM (FG plane, Sega logo cutout)
+		copyTilemap v_ram_start,vram_bg,8,10,24,8	; transfer decompressed patterns to VRAM (BG plane, light scanning effect)
+		copyTilemap v_ram_start+24*8*2,vram_fg,0,0,screen_width/8,screen_height/8	; transfer decompressed patterns to VRAM (FG plane, Sega logo cutout)
 
 	if Revision<>0
 		tst.b	(v_megadrive).w				; is console Japanese?
 		bmi.s	.loadpal				; if not, branch
-		copyTilemap v_ram_start+$A40,vram_fg+$53A,3,2	; hide "TM" with a white rectangle
+		copyTilemap v_ram_start+$A40,vram_fg,29,10,3,2	; hide "TM" with a white rectangle
 .loadpal:
 	endif
 
@@ -786,11 +786,11 @@ GM_Title:		; fading out from previous game mode
 		bsr.w	ClearScreen				; wipe the screen
 		clearRAM v_objspace				; clear object RAM
 
-		locVRAM	ArtTile_Title_Japanese_Text*tile_size	; set target VRAM location for hidden Japanese credits
+		move.l	#vdpCmd(vram_write,ArtTile_Title_Japanese_Text*tile_size),(vdp_control_port).l	; set target VRAM location for hidden Japanese credits
 		lea	(Nem_JapNames).l,a0			; load hidden Japanese credits
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
-		locVRAM	ArtTile_Sonic_Team_Font*tile_size	; set target VRAM location for "SONIC TEAM PRESENTS" font
+		move.l	#vdpCmd(vram_write,ArtTile_Sonic_Team_Font*tile_size),(vdp_control_port).l	; set target VRAM location for "SONIC TEAM PRESENTS" font
 		lea	(Nem_CreditText).l,a0			; load STP font (same as the credits font)
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
@@ -804,7 +804,7 @@ GM_Title:		; fading out from previous game mode
 		move.w	#ArtTile_Title_Japanese_Text|Tile_Pal1,d0 ; set art tile for hidden Japanese credits (black)
 	endif
 		bsr.w	EniDec					; decompress Enigma-compressed mappings to RAM buffer
-		copyTilemap v_ram_start,vram_fg,40,28		; transfer decompressed patterns from RAM buffer to VRAM
+		copyTilemap v_ram_start,vram_fg,0,0,screen_width/8,screen_height/8	; transfer decompressed patterns from RAM buffer to VRAM
 
 		clearRAM v_palette_fading			; set palette fade-in buffer to all-black
 		moveq	#palid_Sonic,d0				; load Sonic's palette...
@@ -818,20 +818,20 @@ GM_Title:		; fading out from previous game mode
 		; load main title screen patterns while "SONIC TEAM PRESENTS" screen is shown
 		disable_ints					; display is frozen during the STP screen
 
-		locVRAM	ArtTile_Title_Foreground*tile_size	; set target VRAM location title screen foreground emblem
+		move.l	#vdpCmd(vram_write,ArtTile_Title_Foreground*tile_size),(vdp_control_port).l	; set target VRAM location title screen foreground emblem
 		lea	(Nem_TitleFg).l,a0			; load title screen foreground emblem patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
-		locVRAM	ArtTile_Title_Sonic*tile_size		; set target VRAM location big Sonic object
+		move.l	#vdpCmd(vram_write,ArtTile_Title_Sonic*tile_size),(vdp_control_port).l	; set target VRAM location big Sonic object
 		lea	(Nem_TitleSonic).l,a0			; load big Sonic title screen patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
-		locVRAM	ArtTile_Title_Trademark*tile_size	; set target VRAM location for "TM" patterns
+		move.l	#vdpCmd(vram_write,ArtTile_Title_Trademark*tile_size),(vdp_control_port).l	; set target VRAM location for "TM" patterns
 		lea	(Nem_TitleTM).l,a0			; load "TM" patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
 		lea	(vdp_data_port).l,a6			; load VDP data transfer port
-		locVRAM	ArtTile_Level_Select_Font*tile_size,4(a6) ; set target VRAM location for level select font
+		move.l	#vdpCmd(vram_write,ArtTile_Level_Select_Font*tile_size),4(a6) ; set target VRAM location for level select font
 		lea	(Art_Text).l,a5				; load uncompressed level select font
 		move.w	#(Art_Text_end-Art_Text)/2-1,d1		; set loop count for level select
 Tit_LoadText:
@@ -870,7 +870,7 @@ Tit_LoadText:
 		lea	(vdp_data_port).l,a6			; set VDP data port
 		lea	(v_bgscreenposx).w,a3			; get current background X position
 		lea	(v_lvllayout_bg).w,a4			; get location in level layout RAM where background is stored
-		move.w	#$4000+(vram_bg-vram_fg),d2		; =$6000 (VRAM write command $4000 + nametable start address relative to vram_fg)
+		move.w	#(vram_write>>16)+(vram_bg-vram_fg),d2	; =$6000 (VRAM write command $4000 + nametable start address relative to vram_fg)
 		bsr.w	DrawChunks				; draw initial background layer
 
 		lea	(v_ram_start).l,a1			; set start of RAM to be used as decompression buffer (this overwrites unused chunk RAM)
@@ -880,12 +880,12 @@ Tit_LoadText:
 	if FixBugs
 		; Fix title screen position
 		; https://info.sonicretro.org/SCHG_How-to:Fix_the_Title_Screen_position_in_Sonic_1
-		copyTilemap v_ram_start,vram_fg+$208,34,22	; transfer decompressed patterns from RAM buffer to VRAM (correctly centered)
+		copyTilemap v_ram_start,vram_fg,4,4,34,22	; transfer decompressed patterns from RAM buffer to VRAM (correctly centered)
 	else
-		copyTilemap v_ram_start,vram_fg+$206,34,22	; transfer decompressed patterns from RAM buffer to VRAM (off-center)
+		copyTilemap v_ram_start,vram_fg,3,4,34,22	; transfer decompressed patterns from RAM buffer to VRAM (off-center)
 	endif
 
-		locVRAM	ArtTile_Level*tile_size			; set target VRAM location for level patterns
+		move.l	#vdpCmd(vram_write,ArtTile_Level*tile_size),(vdp_control_port).l	; set target VRAM location for level patterns
 		lea	(Nem_GHZ_1st).l,a0			; load first half of GHZ patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
@@ -1059,8 +1059,8 @@ Tit_EnterLevelSelect:
 		disable_ints					; disable interrupts
 
 		lea	(vdp_data_port).l,a6			; prepare VDP data write
-		locVRAM	vram_bg					; write to background nametable
-		move.w	#plane_size_64x32/4-1,d1		; write full screen
+		move.l	#vdpCmd(vram_write,vram_bg),(vdp_control_port).l	; write to background nametable
+		move.w	#plane_size/4-1,d1			; write full screen
 .LevSelClearBG:	move.l	d0,(a6)					; clear background plane
 		dbf	d1,.LevSelClearBG			; loop until plane is fully cleared
 
@@ -1406,19 +1406,19 @@ LevSelTextLoad:
 		; Write main text in white
 		lea	(LevelMenuText).l,a1			; load menu text offset
 		lea	(vdp_data_port).l,a6			; prepare VDP data write
-		locVRAM	levsel_vram_main,d4			; prepare base VRAM nametable location in d4
+		move.l	#vdpCmd(vram_write,levsel_vram_main),d4	; prepare base VRAM nametable location in d4
 		move.w	#levsel_white,d3			; VRAM setting
 		moveq	#levsel_line_count-1,d1			; number of lines of text to write
 .DrawAll:	move.l	d4,4(a6)				; write to VDP
 		bsr.w	LevSel_ChgLine				; draw line of text
-		addi.l	#$00800000,d4				; jump to next line
+		addi.l	#(plane_width*2)<<16,d4			; jump to next line
 		dbf	d1,.DrawAll				; repeat until all lines are drawn
 
 		; Draw currently selected line in yellow
 		moveq	#0,d0					; clear d0
 		move.w	(v_levselitem).w,d0			; get currently selected line
 		move.w	d0,d1					; back up selected line
-		locVRAM	levsel_vram_main,d4			; prepare base VRAM nametable location in d4
+		move.l	#vdpCmd(vram_write,levsel_vram_main),d4	; prepare base VRAM nametable location in d4
 		lsl.w	#7,d0					; times $80
 		swap	d0					; swap so that line now becomes VRAM nametable offset
 		add.l	d0,d4					; add that to base VRAM location
@@ -1443,7 +1443,7 @@ LevSelTextLoad:
 		bne.s	LevSel_DrawSnd				; if not, branch
 		move.w	#levsel_yellow,d3			; draw numbers in yellow
 LevSel_DrawSnd:
-		locVRAM	levsel_vram_sndtestnum			; write sound test number position to VRAM
+		move.l	#vdpCmd(vram_write,levsel_vram_sndtestnum),(vdp_control_port).l	; write sound test number position to VRAM
 		move.w	(v_levselsound).w,d0			; get currently selected sound test number
 		addi.w	#$80,d0					; make sound ID to be drawn $80-based
 		move.b	d0,d2					; backup number
@@ -1592,7 +1592,7 @@ Level_NoMusicFade:
 		bmi.s	Level_ClrRam				; if yes, don't load title screen or main level patterns
 
 		disable_ints					; disable interrupts
-		locVRAM	ArtTile_Title_Card*tile_size		; set VRAM target location for title cards
+		move.l	#vdpCmd(vram_write,ArtTile_Title_Card*tile_size),(vdp_control_port).l	; set VRAM target location for title cards
 		lea	(Nem_TitleCard).l,a0			; load title card patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 		enable_ints					; enable interrupts again
@@ -2117,7 +2117,7 @@ GM_Special:		; white fade-out from previous game mode
 		bsr.w	ClearScreen				; wipe screen
 		enable_ints					; enable interrupts
 
-		fillVRAM 0, ArtTile_SS_Plane_1*tile_size+plane_size_64x32, ArtTile_SS_Plane_5*tile_size ; clear nametables
+		dmaFill	0,ArtTile_SS_Plane_1*tile_size+plane_size,ArtTile_SS_Plane_5*tile_size ; clear nametables
 		bsr.w	SS_BGLoad				; load background clouds/bubbles/birds/fish mappings
 		moveq	#plcid_SpecialStage,d0			; load special stage patterns
 		bsr.w	QuickPLC				; execute PLCs immediately (no queue)
@@ -2251,7 +2251,7 @@ SS_FinLoop_NoBrighten:
 		move.w	#vreg_planesize|%000001,(a6)		; 64-cell hscroll size
 		bsr.w	ClearScreen				; wipe screen
 
-		locVRAM	ArtTile_Title_Card*tile_size		; set VRAM location for title card font
+		move.l	#vdpCmd(vram_write,ArtTile_Title_Card*tile_size),(vdp_control_port).l	; set VRAM location for title card font
 		lea	(Nem_TitleCard).l,a0			; load title card patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed graphics directly to VRAM
 
@@ -2337,15 +2337,15 @@ GM_Continue:
 
 		clearRAM v_objspace				; clear object RAM
 
-		locVRAM	ArtTile_Title_Card*tile_size		; set VRAM location for title card patterns
+		move.l	#vdpCmd(vram_write,ArtTile_Title_Card*tile_size),(vdp_control_port).l	; set VRAM location for title card patterns
 		lea	(Nem_TitleCard).l,a0			; load title card patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
-		locVRAM	ArtTile_Continue_Sonic*tile_size	; set VRAM location for Sonic on the continue screen
+		move.l	#vdpCmd(vram_write,ArtTile_Continue_Sonic*tile_size),(vdp_control_port).l	; set VRAM location for Sonic on the continue screen
 		lea	(Nem_ContSonic).l,a0			; load Sonic patterns
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
-		locVRAM	ArtTile_Mini_Sonic*tile_size		; set VRAM location for the mini Sonic icons
+		move.l	#vdpCmd(vram_write,ArtTile_Mini_Sonic*tile_size),(vdp_control_port).l	; set VRAM location for the mini Sonic icons
 		lea	(Nem_MiniSonic).l,a0			; load mini Sonic icons
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 
@@ -2628,7 +2628,7 @@ End_SlowFade:
 		lea	(vdp_data_port).l,a6			; set VDP data port
 		lea	(v_screenposx).w,a3			; get current foreground X position
 		lea	(v_lvllayout_fg).w,a4			; get location in level layout RAM where foreground is stored
-		move.w	#$4000,d2				; set VRAM write command to vram_fg nametable start address
+		move.w	#vram_write>>16,d2			; set VRAM write command to vram_fg nametable start address
 		bsr.w	DrawChunks				; update drawn chunks to show the new flowers
 
 		moveq	#palid_Ending,d0			; reload ending palette...
@@ -2729,7 +2729,7 @@ GM_Credits:
 
 		clearRAM v_objspace				; clear object RAM
 
-		locVRAM	ArtTile_Credits_Font*tile_size		; set target VRAM location for credits font
+		move.l	#vdpCmd(vram_write,ArtTile_Credits_Font*tile_size),(vdp_control_port).l	; set target VRAM location for credits font
 		lea	(Nem_CreditText).l,a0			; load credits font
 		bsr.w	NemDec					; decompress Nemesis-compressed patterns directly to VRAM
 

@@ -6,7 +6,7 @@
 	if SkipChecksumCheck=0
 CheckSumError:
 		bsr.w	VDPSetupGame				; restore all VDP registers
-		move.l	#$C0000000,(vdp_control_port).l		; set VDP to CRAM write
+		move.l	#vdpCmd(cram_write,$0000),(vdp_control_port).l	; set VDP to CRAM write
 		moveq	#(v_palette_end-v_palette)/2-1,d7	; write to entire palette
 .fillred:	move.w	#cRed,(vdp_data_port).l			; fill palette with red
 		dbf	d7,.fillred				; repeat until CRAM is filled
@@ -87,7 +87,7 @@ ErrorHandler_TryRecovery:
 
 ShowErrorMessage:
 		lea	(vdp_data_port).l,a6			; set VDP data port
-		locVRAM	ArtTile_Error_Handler_Font*tile_size	; set target VRAM location for error text font
+		move.l	#vdpCmd(vram_write,ArtTile_Error_Handler_Font*tile_size),(vdp_control_port).l	; set target VRAM location for error text font
 		lea	(Art_Text).l,a0				; load error text font
 		move.w	#(Art_Text_end-Art_Text-tile_size)/2-1,d1 ; load font (strangely, this does not load the final tile)
 .loadgfx:	move.w	(a0)+,(a6)				; dump graphics to VRAM
@@ -97,7 +97,7 @@ ShowErrorMessage:
 		move.b	(v_errortype).w,d0			; load error code
 		move.w	ErrorText(pc,d0.w),d0			; find offset in error texts array
 		lea	ErrorText(pc,d0.w),a0			; load error text for error code
-		locVRAM	vram_fg+(12*$80)+(2*2)			; write error message directly to plane A nametable (row 12 + column 2 = $C04)
+		move.l	#vdpCmd(vram_write,vram_fg+(12*$80)+(2*2)),(vdp_control_port).l	; write error message directly to plane A nametable (row 12 + column 2 = $C04)
 		moveq	#19-1,d1				; number of characters in error text message (minus 1)
 .showchars:	moveq	#0,d0					; clear d0
 		move.b	(a0)+,d0				; get next character from error text
