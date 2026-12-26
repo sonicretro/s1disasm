@@ -52,6 +52,30 @@ artunc/
 	walking animation. This necessitates using the modified _maps/Sonic.asm
 	due to shifting some of the graphics around.
 
+collide/
+ Slight modifications have been made due to the collision tweak for Star Light Zone Act 3. One of the empty collision heightmaps has been utilized. A few more remain.
+
+ - Collision Array (Normal).bin
+	Added a collision heightmap at index $F7 for SLZ3's block (used to fix faulty 	slope collision. It's a duplicate of index $50 with the angle $DC.
+
+ - Collision Array (Rotated).bin
+	Added a collision heightmap at index $F7 for SLZ3's block (used to fix faulty 	slope collision.
+
+ - SLZ.bin
+	Collision profile inserted for the new Block $13 (duplicate of Block $12). Every 	collision profile assigned to blocks after Block $12 has been shifted down by 	one entry.
+
+map16/
+ Slight modifications have been made due to the collision tweak for Star Light Zone Act 3.
+
+ - SLZ.eni
+	Block $12 has been duplicated into the new Block $13. All subsequent blocks have 	been shifted down by one entry.
+
+map256/
+ Slight modifications have been made due to the collision tweak for Star Light Zone Act 3.
+
+ - SLZ.kos
+	Chunk $1A has had its lower right corner block changed from Block $12 to the new 	Block $13. Due to the index shift, all blocks after $12 have been shifted down 	by one entry. This will affect block data for all chunks, though nothing in the 	layout is affected by this change, aside from the slope adjustment.
+
 objpos/
  Generally, objects have been shifted slightly around to be consistent with others or
  not floating (this includes objects that automatically snap to floors, such as enemies).
