@@ -3094,8 +3094,8 @@ Map_PRock:	include	"_maps/Purple Rock.asm"
 
 ; ===========================================================================
 ; Subroutines to run, render, and update objects
-		include	"_inc/Objects.asm"
-		include	"_inc/ObjPosLoad.asm"
+		include	"_incObj/_Objects.asm"
+		include	"_incObj/_ObjPosLoad.asm"
 
 
 ; ===========================================================================
