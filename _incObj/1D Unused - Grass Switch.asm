@@ -1,10 +1,10 @@
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
-; Object 1D - switch that activates when Sonic touches it
+; Object 1D - hidden GHZ grass switch
 ; (this is not used anywhere in the game)
 ; ---------------------------------------------------------------------------
 
-MagicSwitch:
+GrassSwitch:
 		moveq	#0,d0
 		move.b	obRoutine(a0),d0
 		move.w	Swi_Index(pc,d0.w),d1
@@ -20,7 +20,7 @@ swi_origY:	equ objoff_30		; initial y-axis position
 Swi_Main:	; Routine 0
 		addq.b	#2,obRoutine(a0)			; advance to Swi_Action
 		move.l	#Map_Swi,obMap(a0)			; set mappings
-		move.w	#ArtTile_Level|Tile_Pal3,obGfx(a0)	; set art tile ($000, so probably broken anyway) and palette line
+		move.w	#ArtTile_Level|Tile_Pal3,obGfx(a0)	; set art tile and palette line
 		move.b	#sprite_cam_field,obRender(a0)		; set to playfield-positioned mode
 		move.w	obY(a0),swi_origY(a0)			; remember initial Y-position
 		move.b	#32/2,obActWid(a0)			; set sprite display width
@@ -93,4 +93,4 @@ Swi_ChkTouch:
 
 ; ===========================================================================
 
-Map_Swi:	include	"_maps/Unused Switch.asm"
+Map_Swi:	include	"_maps/Grass Switch.asm"

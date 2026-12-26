@@ -83,7 +83,7 @@ SSR_Move:	; Routine 2
 	.checkOffScreen:
 		move.w	obX(a0),d0				; get current x-position of card
 		bmi.s	.return					; if it's negative, don't display
-		cmpi.w	#$80+320+64,d0				; has item moved beyond $200 on x-axis?
+		cmpi.w	#$80+screen_width+64,d0			; has item moved beyond $200 on x-axis?
 	if FixBugs
 		; See the fix at Card_NoMove
 		bgt.s	.return					; if yes, branch

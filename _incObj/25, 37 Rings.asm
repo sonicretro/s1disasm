@@ -344,7 +344,7 @@ RLoss_Bounce:	; Routine 2
 	endif
 
 		move.w	(v_limitbtm2).w,d0			; get current bottom level boundary
-		addi.w	#224,d0					; add vertical screen height
+		addi.w	#screen_height,d0			; add vertical screen height
 		cmp.w	obY(a0),d0				; has object moved below the bottom level boundary?
 	if FixBugs
 		; Fix accidental deletion of scattered rings at the top of the screen.

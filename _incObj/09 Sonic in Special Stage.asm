@@ -359,7 +359,7 @@ SS_FixCamera:
 
 		move.w	obX(a0),d3				; get Sonic's current X position
 		move.w	(v_screenposx).w,d0			; get current horizontal camera position
-		subi.w	#320/2,d3				; subtract half screen width from Sonic's X position
+		subi.w	#screen_width/2,d3			; subtract half screen width from Sonic's X position
 		bcs.s	.updatevertical				; did result underflow? if yes, branch
 		sub.w	d3,d0					; subtract result from horizontal camera positon
 		sub.w	d0,(v_screenposx).w			; set result as new horizontal camera position
@@ -367,7 +367,7 @@ SS_FixCamera:
 ; loc_1BBCE:
 .updatevertical:
 		move.w	(v_screenposy).w,d0			; get current vertical camera position
-		subi.w	#224/2,d2				; subtract half screen height from Sonic's Y position
+		subi.w	#screen_height/2,d2			; subtract half screen height from Sonic's Y position
 		bcs.s	.return					; did result underflow? if yes, branch
 		sub.w	d2,d0					; subtract result from vertical camera positon
 		sub.w	d0,(v_screenposy).w			; set result as new vertical camera position

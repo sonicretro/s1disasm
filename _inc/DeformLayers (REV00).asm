@@ -145,7 +145,7 @@ Deform_LZ:
 		move.w	(v_bgscreenposy).w,(v_bgscrposy_vdp).w
 
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0
@@ -193,7 +193,7 @@ Deform_MZ:
 		move.w	(v_bgscreenposy).w,(v_bgscrposy_vdp).w
 
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0
@@ -333,7 +333,7 @@ Deform_SYZ:
 
 		; calculate background scroll buffer
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0
@@ -365,7 +365,7 @@ Deform_SBZ:
 
 		; copy fg & bg x-position to h-scroll table
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0
