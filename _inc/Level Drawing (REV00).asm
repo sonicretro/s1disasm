@@ -9,13 +9,13 @@ LoadTilesAsYouMove_BGOnly:
 		lea	(vdp_control_port).l,a5			; load VDP control port
 		lea	(vdp_data_port).l,a6			; load VDP data port
 
-		lea	(v_bg1_scroll_flags).w,a2		; load background draw flags
+		lea	(v_bg1_scroll_flags).w,a2		; load background redraw flags
 		lea	(v_bgscreenposx).w,a3			; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
 		move.w	#$6000,d2				; prepare VDP $E000 (BG plane) VRAM setting
 		bsr.w	DrawBG_Top				; draw the top section of the BG
 
-		lea	(v_bg2_scroll_flags).w,a2		; load background draw flags
+		lea	(v_bg2_scroll_flags).w,a2		; load background redraw flags
 		lea	(v_bg2screenposx).w,a3			; load background position data
 		bra.w	DrawBG_Bottom				; draw the bottom section of the BG
 ; End of function LoadTilesAsYouMove_BGOnly
@@ -33,18 +33,18 @@ LoadTilesAsYouMove:
 		lea	(vdp_data_port).l,a6			; load VDP data port
 
 		; First, update the background
-		lea	(v_bg1_scroll_flags_dup).w,a2		; load background draw flags
+		lea	(v_bg1_scroll_flags_dup).w,a2		; load background redraw flags
 		lea	(v_bgscreenposx_dup).w,a3		; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
 		move.w	#$6000,d2				; prepare VDP $E000 (BG plane) VRAM setting
 		bsr.w	DrawBG_Top				; draw the top section of the BG
 
-		lea	(v_bg2_scroll_flags_dup).w,a2		; load background draw flags
+		lea	(v_bg2_scroll_flags_dup).w,a2		; load background redraw flags
 		lea	(v_bg2screenposx_dup).w,a3		; load background position data
 		bsr.w	DrawBG_Bottom				; draw the bottom section of the BG
 
 		; Then, update the foreground
-		lea	(v_fg_scroll_flags_dup).w,a2		; load foreground draw flags
+		lea	(v_fg_scroll_flags_dup).w,a2		; load foreground redraw flags
 		lea	(v_screenposx_dup).w,a3			; load foreground position data
 		lea	(v_lvllayout_fg).w,a4			; load foreground layout
 		move.w	#$4000,d2				; prepare VDP $C000 (FG plane) VRAM setting
@@ -54,65 +54,65 @@ LoadTilesAsYouMove:
 ; (Note that 16 is the size of a block in pixels, this goes for all cases)
 ; ---------------------------------------------------------------------------
 
-		tst.b	(a2)					; have any of the FG draw flags been set?
+		tst.b	(a2)					; have any of the FG redraw flags been set?
 		beq.s	.return					; if not, branch (no drawing is required)
 
 	; --- FG Top ---
 
-		bclr	#0,(a2)					; clear up draw flag
+		bclr	#0,(a2)					; clear up redraw flag
 		beq.s	.checkDown				; if it wasn't set, branch
 
 		; Draw new tiles at the top
-		moveq	#-16,d4					; set X and Y positions to top left of screen
-		moveq	#-16,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		moveq	#-16,d4					; set X and Y positions to top left of screen
-		moveq	#-16,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	DrawBlocks_LR				; draw a horizontal line of blocks above the screen
 
 	; --- FG Bottom ---
 
 ; loc_6908:
 .checkDown:
-		bclr	#1,(a2)					; clear down draw flag
+		bclr	#1,(a2)					; clear down redraw flag
 		beq.s	.checkLeft				; if it wasn't set, branch
 
 		; Draw new tiles at the bottom
-		move.w	#224,d4					; set X and Y positions to bottom left of screen
-		moveq	#-16,d5					; ''
+		move.w	#screen_height,d4			; y coordinate - bottom edge of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		move.w	#224,d4					; set X and Y positions to bottom left of screen
-		moveq	#-16,d5					; ''
+		move.w	#screen_height,d4			; y coordinate - bottom edge of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	DrawBlocks_LR				; draw a horizontal line of blocks below the screen
 
 	; --- FG Left ---
 
 ; loc_6922:
 .checkLeft:
-		bclr	#2,(a2)					; clear left draw flag
+		bclr	#2,(a2)					; clear left redraw flag
 		beq.s	.checkRight				; if it wasn't set, branch
 
 		; Draw new tiles on the left
-		moveq	#-16,d4					; set X and Y positions to top left of screen
-		moveq	#-16,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		moveq	#-16,d4					; set X and Y positions to top left of screen
-		moveq	#-16,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	DrawBlocks_TB				; draw a vertical line of blocks to the left of the screen
 
 	; --- FG Right ---
 
 ; loc_6938:
 .checkRight:
-		bclr	#3,(a2)					; clear right draw flag
+		bclr	#3,(a2)					; clear right redraw flag
 		beq.s	.return					; if it wasn't set, branch
 
 		; Draw new tiles on the right
-		moveq	#-16,d4					; set X and Y positions to top right of screen
-		move.w	#320,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		move.w	#screen_width,d5			; x coordinate - right edge of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		moveq	#-16,d4					; set X and Y positions to top right of screen
-		move.w	#320,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		move.w	#screen_width,d5			; x coordinate - right edge of screen
 		bsr.w	DrawBlocks_TB				; draw a vertical line of blocks to the right of the screen
 
 ; locret_6952:
@@ -128,20 +128,20 @@ LoadTilesAsYouMove:
 
 ; sub_6954: DrawBGScrollBlock1:
 DrawBG_Top:
-		tst.b	(a2)					; have any of the BG top section draw flags been set?
+		tst.b	(a2)					; have any of the BG top section redraw flags been set?
 		beq.w	.return					; if not, branch (no drawing is required)
 
 	; --- BG Top ---
 
-		bclr	#0,(a2)					; clear up draw flag
+		bclr	#0,(a2)					; clear up redraw flag
 		beq.s	.checkDown				; if it wasn't set, branch
 
 		; Draw new tiles at the top
-		moveq	#-16,d4					; set X and Y positions to top left of screen
-		moveq	#-16,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		moveq	#-16,d4					; set X and Y positions to top left of screen
-		moveq	#-16,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		moveq	#(512/16)-1,d6				; prepare number of blocks to draw (entire plane's width, 512 pixels)
 		bsr.w	DrawBlocks_LR_2				; draw a horizontal line of blocks above the screen
 
@@ -149,15 +149,15 @@ DrawBG_Top:
 
 ; loc_6972:
 .checkDown:
-		bclr	#1,(a2)					; clear down draw flag
+		bclr	#1,(a2)					; clear down redraw flag
 		beq.s	.checkLeft				; if it wasn't set, branch
 
 		; Draw new tiles at the bottom
-		move.w	#224,d4					; set X and Y positions to bottom left of screen
-		moveq	#-16,d5					; ''
+		move.w	#screen_height,d4			; y coordinate - bottom edge of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		move.w	#224,d4					; set X and Y positions to bottom left of screen
-		moveq	#-16,d5					; ''
+		move.w	#screen_height,d4			; y coordinate - bottom edge of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		moveq	#(512/16)-1,d6				; prepare number of blocks to draw (entire plane's width, 512 pixels)
 		bsr.w	DrawBlocks_LR_2				; draw a horizontal line of blocks below the screen
 
@@ -165,24 +165,24 @@ DrawBG_Top:
 
 ; loc_698E:
 .checkLeft:
-		bclr	#2,(a2)					; clear left draw flag
+		bclr	#2,(a2)					; clear left redraw flag
 		beq.s	.checkRight				; if it wasn't set, branch
 
 		; Draw new tiles on the left
-		moveq	#-16,d4					; set X and Y positions to top left of screen
-		moveq	#-16,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		moveq	#-16,d4					; set X and Y positions to top left of screen
-		moveq	#-16,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		moveq	#-16,d5					; x coordinate - before left of screen
 		move.w	(v_scroll_block_1_size).w,d6		; load scroll block size A
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d6					; get size of scroll block section to draw
 		blt.s	.checkRight				; if the scroll block A is above and off of the screen, branch
 		lsr.w	#4,d6					; divide by 16 (block size)
-		cmpi.w	#((224+16+16)/16)-1,d6			; is the scroll block section larger than the plane?
+		cmpi.w	#((screen_height+16+16)/16)-1,d6	; is the scroll block section larger than the plane?
 		blo.s	.drawLeft				; if not, branch
-		moveq	#((224+16+16)/16)-1,d6			; set to maximum plane size
+		moveq	#((screen_height+16+16)/16)-1,d6	; set to maximum plane size
 
 	; loc_69BA:
 	.drawLeft:
@@ -192,24 +192,24 @@ DrawBG_Top:
 
 ; loc_69BE:
 .checkRight:
-		bclr	#3,(a2)					; clear right draw flag
+		bclr	#3,(a2)					; clear right redraw flag
 		beq.s	.return					; if it wasn't set, branch
 
 		; Draw new tiles on the right
-		moveq	#-16,d4					; set X and Y positions to top right of screen
-		move.w	#320,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		move.w	#screen_width,d5			; x coordinate - right edge of screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
-		moveq	#-16,d4					; set X and Y positions to top right of screen
-		move.w	#320,d5					; ''
+		moveq	#-16,d4					; y coordinate - above top of screen
+		move.w	#screen_width,d5			; x coordinate - right edge of screen
 		move.w	(v_scroll_block_1_size).w,d6		; load scroll block size A
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d6					; get size of scroll block section to draw
 		blt.s	.return					; if the scroll block A is above and off of the screen, branch
 		lsr.w	#4,d6					; divide by 16 (block size)
-		cmpi.w	#((224+16+16)/16)-1,d6			; is the scroll block section larger than the plane?
+		cmpi.w	#((screen_height+16+16)/16)-1,d6	; is the scroll block section larger than the plane?
 		blo.s	.drawRight				; if not, branch
-		moveq	#((224+16+16)/16)-1,d6			; set to maximum plane size
+		moveq	#((screen_height+16+16)/16)-1,d6	; set to maximum plane size
 
 	; loc_69EE:
 	.drawRight:
@@ -228,12 +228,12 @@ DrawBG_Top:
 
 ; sub_69F4: DrawBGScrollBlock2:
 DrawBG_Bottom:
-		tst.b	(a2)					; have any of the BG bottom section draw flags been set?
+		tst.b	(a2)					; have any of the BG bottom section redraw flags been set?
 		beq.w	.return					; if not, branch (no drawing is required)
 
 	; --- BG Left (Bottom Section) ---
 
-		bclr	#2,(a2)					; clear left draw flag
+		bclr	#2,(a2)					; clear left redraw flag (REV00 uses bit 2 for redraw left flag, instead of bit 0 in REV01)
 		beq.s	.checkRight				; if it wasn't set, branch
 
 		; Draw new tiles on the left
@@ -254,7 +254,7 @@ DrawBG_Bottom:
 		sub.w	d1,d6					; get size of top scroll block to draw
 		blt.s	.checkRight				; if the scroll block section is below and off of the screen, branch
 		lsr.w	#4,d6					; divide by 16 (block size)
-		subi.w	#((224+16)/16)-1,d6			; minus screen block size
+		subi.w	#((screen_height+16)/16)-1,d6		; minus screen block size
 		bhs.s	.checkRight				; if there is no bottom scroll block section to draw, branch
 		neg.w	d6					; reverse size to get the remaining bottom section size
 		bsr.w	DrawBlocks_TB_2				; draw a vertical line of blocks to the left of the screen
@@ -263,7 +263,7 @@ DrawBG_Bottom:
 
 ; loc_6A3E:
 .checkRight:
-		bclr	#3,(a2)					; clear right draw flag
+		bclr	#3,(a2)					; clear right redraw flag (REV00 uses bit 3 for redraw right flag, instead of bit 1 in REV01)
 		beq.s	.return					; if it wasn't set, branch
 
 		; Draw new tiles on the right
@@ -272,17 +272,17 @@ DrawBG_Bottom:
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d4					; get size/position of top scroll block to draw
 		move.w	d4,-(sp)				; store inside the stack
-		move.w	#320,d5					; set X position to the right of the screen
+		move.w	#screen_width,d5			; set X position to the right of the screen
 		bsr.w	Calc_VRAM_Pos				; get the plane position
 		move.w	(sp)+,d4				; restore Y plane position
-		move.w	#320,d5					; set X position to the right of the screen
+		move.w	#screen_width,d5			; set X position to the right of the screen
 		move.w	(v_scroll_block_1_size).w,d6		; load scroll block size A
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d6					; get size of top scroll block to draw
 		blt.s	.return					; if the scroll block section is below and off of the screen, branch
 		lsr.w	#4,d6					; divide by 16 (block size)
-		subi.w	#((224+16)/16)-1,d6			; minus screen block size
+		subi.w	#((screen_height+16)/16)-1,d6		; minus screen block size
 		bhs.s	.return					; if there is no bottom scroll block section to draw, branch
 		neg.w	d6					; reverse size to get the remaining bottom section size
 		bsr.w	DrawBlocks_TB_2				; draw a vertical line of blocks to the right of the screen
@@ -292,7 +292,7 @@ DrawBG_Bottom:
 		rts						; return
 ; End of function DrawBG_Bottom
 
-
+	if UnusedOptimization=0
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
 ; Abandoned, unused scroll block code to draw 3 vertical blocks in a fixed area.
@@ -303,16 +303,16 @@ DrawBG_Bottom:
 
 ; DrawUnknown: DrawBGScrollBlock_PlaneZ: DrawBGScrollBlock2_Unused:
 DrawBG_Unused_PlaneZ:
-		tst.b	(a2)					; have any of the draw flags been set?
+		tst.b	(a2)					; have any of the redraw flags been set?
 		beq.s	.return					; if not, branch
 
 	; --- Left ---
 
-		bclr	#2,(a2)					; clear left draw flag
+		bclr	#2,(a2)					; clear left redraw flag
 		beq.s	.checkRight				; if it wasn't set, branch
 
 		; Draw new tiles on the left
-		move.w	#224-16,d4				; set Y position in the level to draw the section (near bottom of screen at top of position)
+		move.w	#screen_height-16,d4			; set Y position in the level to draw the section (near bottom of screen at top of position)
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d4					; get size/position of scroll block to draw
@@ -328,19 +328,19 @@ DrawBG_Unused_PlaneZ:
 
 ; loc_6AAC:
 .checkRight:
-		bclr	#3,(a2)					; clear right draw flag
+		bclr	#3,(a2)					; clear right redraw flag
 		beq.s	.return					; if it wasn't set, branch
 
 		; Draw new tiles on the right
-		move.w	#224-16,d4				; set Y position in the level to draw the section (near bottom of screen at top of position)
+		move.w	#screen_height-16,d4			; set Y position in the level to draw the section (near bottom of screen at top of position)
 		move.w	4(a3),d1				; load Y position
 		andi.w	#$FFF0,d1				; keep in multiples of blocks (16 pixels)
 		sub.w	d1,d4					; get size/position of scroll block to draw
 		move.w	d4,-(sp)				; store inside the stack
-		move.w	#320,d5					; set X position to the right of the screen
+		move.w	#screen_width,d5			; set X position to the right of the screen
 		bsr.w	Calc_VRAM_Pos_PlaneZ			; get the plane position
 		move.w	(sp)+,d4				; restore Y plane position
-		move.w	#320,d5					; set X position to the right of the screen
+		move.w	#screen_width,d5			; set X position to the right of the screen
 		moveq	#3-1,d6					; set number of blocks to draw (3 blocks)
 		bsr.w	DrawBlocks_TB_2				; draw a vertical line of blocks to the right of the screen
 
@@ -348,7 +348,7 @@ DrawBG_Unused_PlaneZ:
 .return:
 		rts						; return
 ; End of function DrawBG_Unused_PlaneZ
-
+	endif
 
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
@@ -371,7 +371,7 @@ DrawBG_Unused_PlaneZ:
 
 ; DrawBlocks_X: DrawRow:
 DrawBlocks_LR:
-		moveq	#((320+16+16)/16)-1,d6			; prepare number of blocks (entire width of the screen + two extra columns)
+		moveq	#((screen_width+16+16)/16)-1,d6		; prepare number of blocks (entire width of the screen + two extra columns)
 
 ; DrawBlocks_X_Alt: DrawRow_Partial:
 DrawBlocks_LR_2:
@@ -413,7 +413,7 @@ DrawBlocks_LR_2:
 
 ; DrawBlocks_Y: DrawColumn:
 DrawBlocks_TB:
-		moveq	#((224+16+16)/16)-1,d6			; prepare number of blocks (entire height of the screen + two extra rows)
+		moveq	#((screen_height+16+16)/16)-1,d6	; prepare number of blocks (entire height of the screen + two extra rows)
 
 ; DrawBlocks_Y_Alt: DrawColumn_Partial:
 DrawBlocks_TB_2:
@@ -523,7 +523,7 @@ DrawBlock:
 		rts						; return
 ; End of function DrawBlocks
 
-
+	if UnusedOptimization=0
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
 ; Abandoned, unused block draw routine that also advances palette line.
@@ -535,6 +535,7 @@ DrawBlock:
 
 DrawBlock_Unused_NextPal:
 		rts						; return (would have been used to null this routine out)
+; ---------------------------------------------------------------------------
 		move.l	d0,(a5)					; set VDP to VRAM write mode with plane address
 		move.w	#$2000,d5				; prepare palette line advance value (advances to next palette line)
 		move.w	(a1)+,d4				; load tile
@@ -553,7 +554,7 @@ DrawBlock_Unused_NextPal:
 		move.w	d4,(a6)					; dump to tile to VRAM plane
 		rts						; return
 ; End of function DrawBlock_Unused_NextPal
-
+	endif
 
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
@@ -577,14 +578,14 @@ GetBlockData:
 		add.w	(a3),d5					; add Screen X position
 
 		; Turn Y coordinate into index into level layout
-		move.w	d4,d3					; copy X position to d3
+		move.w	d4,d3					; copy Y position to d3
 		lsr.w	#1,d3					; divide by 2
 		andi.w	#$380,d3				; keep in range of layout's Y size ($400 per plane) in multiples of 1 row ($80 per row, $40 per plane)
 
 		; Turn X coordinate into index into level layout
 		lsr.w	#3,d5					; divide X by 8
 		move.w	d5,d0					; copy to d0
-		lsr.w	#5,d0					; divide by $20 (/$100)
+		lsr.w	#5,d0					; divide by $20 (combined with the earlier divide by 8, this is /$100, i.e. size of a chunk)
 		andi.w	#$7F,d0					; keep in range of layout's X size ($80 per row, $40 per plane)
 
 		; Get chunk from level layout
@@ -656,7 +657,7 @@ Calc_VRAM_Pos:
 		rts						; return (d0 contains VDP control port address)
 ; End of function Calc_VRAM_Pos
 
-
+	if UnusedOptimization=0
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
 ; Abandoned, unused rroutine to calculate the plane position for VRAM $8000 - $BFFF
@@ -693,7 +694,7 @@ Calc_VRAM_Pos_PlaneZ:
 		move.w	d4,d0					; load calculated plane position
 		rts						; return (d0 contains VDP control port address)
 ; End of function Calc_VRAM_Pos_PlaneZ
-
+	endif
 
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
@@ -718,7 +719,9 @@ LoadTilesFromStart:
 		lea	(v_bgscreenposx).w,a3			; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
 		move.w	#$6000,d2				; prepare VDP $E000 (BG plane) VRAM setting
+
 		; fall-through to DrawChunks to draw level data to BG plane ($E000)...
+
 ; End of function LoadTilesFromStart
 
 ; ---------------------------------------------------------------------------
@@ -728,7 +731,7 @@ LoadTilesFromStart:
 ; DrawLevel_FullPlane:
 DrawChunks:
 		moveq	#-16,d4					; start Y position at -16 (outside of screen)
-		moveq	#((224+16+16)/16)-1,d6			; set number of blocks strips to draw
+		moveq	#((screen_height+16+16)/16)-1,d6	; set number of blocks strips to draw
 
 	.nextRow:
 		movem.l	d4-d6,-(sp)				; store X position and "strip counter" data

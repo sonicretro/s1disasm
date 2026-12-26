@@ -126,7 +126,7 @@ LevSz_StartLoc:
 LevSz_InitCameraPositions:
 	; --- Camera X-Position ---
 	.chkXLeft:
-		subi.w	#320/2,d1				; initial camera X-position is Sonic horizontally centered on the screen
+		subi.w	#screen_width/2,d1			; initial camera X-position is Sonic horizontally centered on the screen
 		bhs.s	.chkXRight				; is Sonic more than 160px from left edge? if yes, branch
 		moveq	#0,d1					; prevent X-camera from underflowing
 	.chkXRight:
@@ -138,7 +138,7 @@ LevSz_InitCameraPositions:
 
 	; --- Camera Y-Position ---
 	.chkYTop:
-		subi.w	#(224/2)-16,d0				; initial camera Y-position is Sonic vertically centered on the screen
+		subi.w	#(screen_height/2)-16,d0		; initial camera Y-position is Sonic vertically centered on the screen
 		bhs.s	.chkYBottom				; is Sonic within 96px of upper edge? if yes, branch
 		moveq	#0,d0					; prevent Y-camera from underflowing
 	.chkYBottom:
@@ -209,8 +209,10 @@ StartLocArray:	binclude	"startpos/ghz1.bin"
 
 		binclude	"startpos/end1.bin"
 		binclude	"startpos/end2.bin"
+	if UnusedOptimization=0
 		unused_startloc
 		unused_startloc
+	endif
 
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
@@ -385,6 +387,7 @@ BgScroll_End:
 		move.w	#$1E,(v_bg2screenposy).w		; ''
 		rts						; return
 
+	if UnusedOptimization=0
 		; Dead code that also sets the BG X-positions.
 		; This may have been used during the development of the ending sequence
 		; to quickly spawn Sonic much closer to the left for convenience, as
@@ -396,6 +399,7 @@ BgScroll_End:
 		move.w	#$FFC0,(v_bg2screenposx).w		; hardcoded bottom BG X-position (bottom mounts/water)
 		move.w	#$1E,(v_bg2screenposy).w		; hardcoded BG Y-position
 		rts						; return
+	endif
 	else
 		move.w	(v_screenposx).w,d0			; get starting FG X-position
 		asr.w	#1,d0					; divide by 2

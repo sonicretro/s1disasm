@@ -20,6 +20,7 @@ sonic.p
 s1built.sym
 
 # Built ROMs.
+/result
 s1built.bin
 s1built.prev.bin
 

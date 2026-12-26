@@ -302,7 +302,7 @@ Anml_End_ChkDel:
 		move.w	obX(a0),d0				; get animal's X-position
 		sub.w	(v_player+obX).w,d0			; subtract Sonic's X-position
 		blo.s	.display				; if Sonic is to the right of the animal, branch
-		subi.w	#320+64,d0				; check if Sonic has passed the animal to the left ($180)
+		subi.w	#screen_width+64,d0			; check if Sonic has passed the animal to the left ($180)
 		bpl.s	.display				; if not, branch
 		tst.b	obRender(a0)				; is animal still on screen?
 		bpl.w	DeleteObject				; if not, delete it
@@ -530,7 +530,7 @@ Anml_End_FaceSonic:
 Anml_CheckCloseToSonic:
 		move.w	(v_player+obX).w,d0			; get Sonic's X-position
 		sub.w	obX(a0),d0				; subtract X-position of animal
-		subi.w	#(320/2)+24,d0				; check if Sonic is 184px to the right of the animal (i.e. just barely on screen)
+		subi.w	#(screen_width/2)+24,d0			; check if Sonic is 184px to the right of the animal (i.e. just barely on screen)
 		rts						; result in CCR
 ; End of function Anml_CheckCloseToSonic
 

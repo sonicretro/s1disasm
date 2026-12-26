@@ -72,7 +72,7 @@ fillVRAM:	macro byte,start,end
 		move.l	#$40000080+(((\start)&$3FFF)<<16)+(((\start)&$C000)>>14),(a5)
 		move.w	#(\byte)|(\byte)<<8,(vdp_data_port).l
 .wait\@:	move.w	(a5),d1
-		btst	#1,d1
+		btst	#vdp_dma_bit,d1
 		bne.s	.wait\@
 		move.w	#vreg_autoinc|2,(a5) ; Set increment back to 2, since the VDP usually operates on words
 		endm
@@ -307,7 +307,7 @@ out_of_range:	macro exit,pos,bmicheck
 		; This bmi is in a few out_of_range calls (albeit redundant)
 		bmi.\0	exit
 	endif
-		cmpi.w	#128+320+192,d0
+		cmpi.w	#128+screen_width+192,d0
 		bhi.\0	exit
 		endm
 

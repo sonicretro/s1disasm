@@ -220,12 +220,14 @@ Msl_ChkCancel.return:	equ	.return	; emulates local label access from AS disassem
 ; ===========================================================================
 
 Msl_FromBuzz:	; Routine 4
+	if UnusedOptimization=0
 		; This check would change the missile into a small explosion object
 		; (the same one used by the prototype front-facing Ball Hog badniks)
 		; if bit 7 was set in its status flags. However, this flag never gets
 		; set, and even if it was, the small explosion's graphics are broken.
 		btst	#status_defeated_bit,obStatus(a0)	; has bit 7 of status flags been set? (impossible condition)
 		bne.s	.explode				; if yes, dissolve missile
+	endif
 
 		move.b	#col_12x12|col_hurt,obColType(a0)	; set ReactToItem entry to $87 (damaging, 12x12)
 		move.b	#1,obAnim(a0)				; set to ".missile" animation
@@ -239,7 +241,7 @@ Msl_FromBuzz:	; Routine 4
 		bsr.w	DisplaySprite				; display missile
 	endif
 		move.w	(v_limitbtm2).w,d0			; load bottom level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has missile moved below the bottom level boundary?
 		blo.s	Msl_Delete				; if yes, delete it
 	if FixBugs
@@ -251,10 +253,12 @@ Msl_FromBuzz:	; Routine 4
 	endif
 ; ---------------------------------------------------------------------------
 
+	if UnusedOptimization=0
 .explode:	; Unreachable code (see notes above).
 		_move.b	#id_UnusedExplosion,obID(a0)		; change object to a small explosion ($24)
 		move.b	#0,obRoutine(a0)			; reset routine counter
 		bra.w	UnusedExplosion				; jump to unused explosion code
+	endif
 ; ===========================================================================
 
 Msl_Delete:	; Routine 6

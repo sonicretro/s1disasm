@@ -852,7 +852,7 @@ EggmanCylinder_UpdatePos:
 		move.w	(v_player+obX).w,d0			; copy Sonic's X
 		sub.w	obX(a0),d0				; subtract Sonic's X and cylinder X
 		bmi.s	.exit					; Sonic is left of cylinder, branch
-		subi.w	#$140,d0				; subtract 320 (a screen's width) from Sonic's position
+		subi.w	#screen_width,d0			; subtract screen's width from Sonic's position
 		bmi.s	.exit					; Sonic is still within a screen's width to the cylinder, branch
 		tst.b	obRender(a0)				; is the cylinder currently on screen?
 		bpl.w	EggmanCylinder_Delete			; if not, branch (you can't move back left post-Eggman defeat so this is a guaranteed way to delete the cylinders)
@@ -1028,7 +1028,7 @@ BossPlasma_Collision:
 		move.w	(v_player+obX).w,d0			; copy Sonic's X
 		sub.w	obX(a0),d0				; subtract with plasma's X
 		bmi.s	.display				; if Sonic is to the left of the plasma, branch
-		subi.w	#$140,d0				; subtract 320 (a screen's width) from Sonic's position
+		subi.w	#screen_width,d0			; subtract screen's width from Sonic's position
 		bmi.s	.display				; Sonic is within a screen's width, branch
 		tst.b	obRender(a0)				; is the plasma currently on screen?
 		bpl.w	EggmanCylinder_Delete			; if so, branch
@@ -1045,10 +1045,12 @@ BossPlasma_MakeBalls:; Routine 4
 		beq.w	.checkStatus				; if not, branch
 		clr.b	BossFinal_ChildCmd(a0)			; clear flag so it only runs once
 
+	if UnusedOptimization=0
 ; Seemingly dead code here as a2 is never used anywhere, possibly an old table lookup?
 		add.w	BossPlasma_TargetX(a0),d0
 		andi.w	#$1E,d0
 		adda.w	d0,a2
+	endif
 
 		addq.w	#4,BossPlasma_TargetX(a0)		; increment spread offset (to spread the ball out horizontally when spawning)
 		clr.w	BossFinal_ChildCounter(a0)		; clear ball counter

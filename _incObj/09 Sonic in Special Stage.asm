@@ -101,7 +101,9 @@ SonicSS_OnWall:	; While Sonic is touching a solid block
 
 ; Obj09_InAir:
 SonicSS_InAir:	; While Sonic is airborne from jumping or falling
+	if UnusedOptimization=0
 		bsr.w	SonicSS_JumpHeight_Unused		; (disabled code) would have allowed to granularly control jump height
+	endif
 		bsr.w	SonicSS_Move				; update position based on button inputs
 		bsr.w	SonicSS_Fall				; apply gravity based on stage rotation
 ; ---------------------------------------------------------------------------
@@ -320,6 +322,7 @@ SonicSS_NoJump:
 
 
 ; ===========================================================================
+	if UnusedOptimization=0
 ; ---------------------------------------------------------------------------
 ; Unused subroutine to limit Sonic's upward vertical speed depending on
 ; how long the jump button was held after the initial jump. This likely got
@@ -344,7 +347,7 @@ SonicSS_JumpHeight_Unused:
 .return:
 		rts						; return
 ; End of function SonicSS_JumpHeight
-
+	endif
 
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
@@ -356,7 +359,7 @@ SS_FixCamera:
 
 		move.w	obX(a0),d3				; get Sonic's current X position
 		move.w	(v_screenposx).w,d0			; get current horizontal camera position
-		subi.w	#320/2,d3				; subtract half screen width from Sonic's X position
+		subi.w	#screen_width/2,d3			; subtract half screen width from Sonic's X position
 		bcs.s	.updatevertical				; did result underflow? if yes, branch
 		sub.w	d3,d0					; subtract result from horizontal camera positon
 		sub.w	d0,(v_screenposx).w			; set result as new horizontal camera position
@@ -364,7 +367,7 @@ SS_FixCamera:
 ; loc_1BBCE:
 .updatevertical:
 		move.w	(v_screenposy).w,d0			; get current vertical camera position
-		subi.w	#224/2,d2				; subtract half screen height from Sonic's Y position
+		subi.w	#screen_height/2,d2			; subtract half screen height from Sonic's Y position
 		bcs.s	.return					; did result underflow? if yes, branch
 		sub.w	d2,d0					; subtract result from vertical camera positon
 		sub.w	d0,(v_screenposy).w			; set result as new vertical camera position

@@ -191,7 +191,7 @@ Lamp_LoadInfo:
 		clr.b	(v_lifecount).w				; reset flags for extra life on rings
 
 		move.l	(v_lamp_time).w,(v_time).w		; time
-		move.b	#60-1,(v_timecent).w			; set centiseconds part to a second
+		move.b	#60-1,(v_timeframe).w			; set frame counter to a second
 		subq.b	#1,(v_timesec).w			; roll back a second
 
 		move.b	(v_lamp_dle).w,(v_dle_routine).w	; routine counter for dynamic level event
@@ -221,7 +221,7 @@ Lamp_LoadInfo:
 		tst.b	(v_lastlamp).w				; was last hit lamppost ID $80 or above?
 		bpl.s	.return					; if not, branch
 		move.w	(v_lamp_xpos).w,d0			; get stored X-position
-		subi.w	#320/2,d0				; subtract half a screen's width from it
+		subi.w	#screen_width/2,d0			; subtract half a screen's width from it
 		move.w	d0,(v_limitleft2).w			; set that as left level boundary
 
 	.return:

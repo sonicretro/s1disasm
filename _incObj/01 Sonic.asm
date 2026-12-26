@@ -1019,6 +1019,7 @@ Sonic_AirDrag:
 
 
 ; ===========================================================================
+	if UnusedOptimization=0
 ; ---------------------------------------------------------------------------
 ; Unused subroutine to squash Sonic into the ceiling. When Sonic gets stuck
 ; in a ceiling, this would zero all his momentum and set his animation to
@@ -1045,7 +1046,7 @@ Sonic_SquashUnused:
 .return:
 		rts						; return
 ; End of function Sonic_SquashUnused
-
+	endif
 
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
@@ -1068,7 +1069,7 @@ Sonic_LevelBound:
 		bhi.s	.sides					; if yes, branch
 
 		move.w	(v_limitright2).w,d0			; load level's right boundary
-		addi.w	#320-24,d0				; add screen width - 24px of leeway
+		addi.w	#screen_width-24,d0			; add screen width - 24px of leeway
 		tst.b	(f_lockscreen).w			; is a boss fight active?
 		bne.s	.screenlocked				; if yes, branch
 		addi.w	#64,d0					; increase leeway by 64px outside of boss fights
@@ -1091,7 +1092,7 @@ Sonic_LevelBound:
 		move.w	d1,d0					; use target level boundary while it's moving down to prevent unfair deaths
 .skipboundaryoverride:
 	endif
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has Sonic touched the bottom boundary?
 		blt.s	.bottom					; if yes, branch
 		rts						; return
@@ -1237,7 +1238,7 @@ Sonic_Jump:
 		clr.b	sticktoconvex(a0)			; detach Sonic from the gears in SBZ
 		move.w	#sfx_Jump,d0				; set jump sound
 		jsr	(QueueSound2).l				; play jumping sound
-	if FixBugs=0
+	if (FixBugs=0)&(UnusedOptimization=0)
 		; This sets Sonic's hitbox to standing size when roll-jumping.
 		; A leftover from the victory animation in prototypes.
 		move.b	#sonic_height,obHeight(a0)		; set height to standing size
@@ -1484,11 +1485,16 @@ Sonic_Floor:
 		move.w	obVelX(a0),d1				; get current horizontal speed
 		move.w	obVelY(a0),d2				; get current vertical speed
 		jsr	(CalcAngle).l				; calculate arctan based on Sonic's current fall direction
+	if UnusedOptimization
+		subi.b	#$20,d0					; rotate 45 degrees counterclockwise
+		andi.b	#$C0,d0					; snap to nearest multiple of 90 degrees
+	else
 		move.b	d0,(v_unused3).w			; (unused) store basic angle
 		subi.b	#$20,d0					; rotate 45 degrees counterclockwise
 		move.b	d0,(v_unused4).w			; (unused) store -45 degrees angle
 		andi.b	#$C0,d0					; snap to nearest multiple of 90 degrees
 		move.b	d0,(v_unused5).w			; (unused) store snapped angle
+	endif
 
 		cmpi.b	#$40,d0					; is main movement direction to the left?
 		beq.w	Sonic_FloorLeft				; if yes, branch
@@ -1520,7 +1526,9 @@ Sonic_FloorDown:
 ; loc_13602:
 .norightgraze:
 		bsr.w	Sonic_FindFloor				; find distance between Sonic and floor
+	if UnusedOptimization=0
 		move.b	d1,(v_unused6).w			; (unused) store distance to floor
+	endif
 		tst.w	d1					; has Sonic touched the floor again?
 	if FixBugs=0
 		bpl.s	.return					; if not, branch
@@ -1894,7 +1902,7 @@ Sonic_HurtStop:
 		move.w	d1,d0					; use target bottom boundary for check to prevent unfair deaths
 .skip:
 	endif
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has Sonic touched the bottom level boundary?
 	if FixBugs
 		blt.w	JumpTo_KillSonic			; if yes, kill Sonic (signed check to not die while leaving the top screen)
@@ -2049,12 +2057,12 @@ Sonic_ResetLevel: ; Routine 8
 
 Sonic_Loops:
 		cmpi.b	#id_SLZ,(v_zone).w			; is level SLZ?
-		beq.s	.isstarlight				; if yes, branch
+		beq.s	.levelhasloops				; if yes, check for loop chunks
 		tst.b	(v_zone).w				; is level GHZ?
-		bne.w	.return					; if not, branch
+		bne.w	.return					; if not, return (level has no loops, so no need to check for them)
 
-; loc_13926:
-.isstarlight:
+; loc_13926: .isstarlight:
+.levelhasloops:
 		move.w	obY(a0),d0				; get Sonic's current Y-position
 		lsr.w	#1,d0					; halve it (level layouts have FG and BG interlaced)
 		andi.w	#$380,d0				; mask out irrelevant bits for Y-position

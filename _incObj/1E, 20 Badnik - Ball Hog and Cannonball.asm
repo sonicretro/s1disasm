@@ -151,7 +151,7 @@ CBal_ChkExplode:
 		subq.w	#1,CBal_time(a0)			; decrement explosion timer
 		bpl.s	CBal_Animate				; if time remains, branch
 
-	if FixBugs=0
+	if UnusedOptimization=0
 		; This is a leftover from the front-facing prototype Ball Hogs, where the
 		; dropped cannonballs would spawn a small explosion instead of the regular one.
 		; However, after setting the ID, it immediately gets replaced again with the
@@ -175,7 +175,7 @@ CBal_Animate:
 .display:
 	if FixBugs
 		move.w	(v_limitbtm2).w,d0			; get current lower level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has cannonball fallen off the level?
 		blo.w	DeleteObject				; if yes, delete it
 		bra.w	DisplaySprite				; otherwise, keep displaying sprite
@@ -183,7 +183,7 @@ CBal_Animate:
 		; Moved to prevent a display-and-delete bug.
 		bsr.w	DisplaySprite				; display cannonball sprite
 		move.w	(v_limitbtm2).w,d0			; get current lower level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has cannonball fallen off the level?
 		blo.w	DeleteObject				; if yes, delete it
 		rts						; return

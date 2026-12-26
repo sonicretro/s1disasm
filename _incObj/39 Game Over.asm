@@ -25,9 +25,9 @@ Over_Main:
 		move.w	#$80-48,obX(a0)				; set start X-position for "GAME"/"TIME" object (offscreen left)
 		btst	#0,obFrame(a0)				; is this the "OVER" object?
 		beq.s	.moreSetup				; if not, branch
-		move.w	#$80+320+48,obX(a0)			; set start X-position for "OVER" object (offscreen right)
+		move.w	#$80+screen_width+48,obX(a0)		; set start X-position for "OVER" object (offscreen right)
 	.moreSetup:
-		move.w	#$80+(224/2),obScreenY(a0)		; set Y-position to be vertically centered on screen
+		move.w	#$80+(screen_height/2),obScreenY(a0)	; set Y-position to be vertically centered on screen
 		move.l	#Map_Over,obMap(a0)			; set mappings
 		move.w	#ArtTile_Game_Over|Tile_Prio,obGfx(a0)	; set art tile and priority flag
 		move.b	#sprite_cam_screen,obRender(a0)		; set to screen-positioned mode
@@ -36,7 +36,7 @@ Over_Main:
 
 Over_MoveIn:	; Routine 2
 		moveq	#$10,d1					; set horizontal move-in speed
-		cmpi.w	#$80+(320/2),obX(a0)			; has item reached its target position? (middle of screen)
+		cmpi.w	#$80+(screen_width/2),obX(a0)		; has item reached its target position? (middle of screen)
 		beq.s	.conjoined				; if yes, branch
 		blo.s	.updateXPos				; is item moving in from the left? if yes, branch
 		neg.w	d1

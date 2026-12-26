@@ -32,13 +32,13 @@ LZWaterFeatures:
 		bhs.s	.checkWaterVisible			; if water is below top of screen, branch
 		tst.w	d0					; check result again (redundant)
 		bpl.s	.checkWaterVisible			; if water is below top of screen, branch
-		move.b	#223,(v_hblank_line).w			; HBlank interrupt every 224 scanlines (starts at 0)
+		move.b	#screen_height-1,(v_hblank_line).w	; HBlank interrupt every 224 scanlines (starts at 0)
 		move.b	#1,(f_wtr_state).w			; set screen is all underwater
 
 	.checkWaterVisible:
-		cmpi.w	#223,d0					; is water within 223 pixels of top of screen?
+		cmpi.w	#screen_height-1,d0			; is water within 223 pixels of top of screen?
 		blo.s	.setHBlankLine				; if yes, branch
-		move.w	#223,d0					; HBlank interrupt every 224 scanlines (starts at 0)
+		move.w	#screen_height-1,d0			; HBlank interrupt every 224 scanlines (starts at 0)
 
 	.setHBlankLine:
 		move.b	d0,(v_hblank_line).w			; set chosen HBlank trigger scanline for swapping to underwater palette
