@@ -1816,9 +1816,9 @@ Sonic_FloorRight:
 Sonic_ResetOnFloor:
 		btst	#status_rolljumping_bit,obStatus(a0)	; is Sonic roll-jumping?
 		beq.s	.notrolljump				; if not, skip
-		nop						; unknown removed code
-		nop						; (some extra feature of the roll-jump lock?)
-		nop						; (we will never know...)
+		nop						; these nops replace an unused line in the source code either:
+		nop						; move.w	#0,obVelX(a0)	; clear Sonic's X speed
+		nop						; asr.w		obVelX(a0)	; halve Sonic's X speed
 
 ; loc_137AE:
 .notrolljump:

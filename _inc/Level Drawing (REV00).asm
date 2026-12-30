@@ -529,8 +529,9 @@ DrawBlock:
 ; Abandoned, unused block draw routine that also advances palette line.
 ; ---------------------------------------------------------------------------
 ; This is interesting. It draws a block, but not before incrementing its
-; palette lines by 1. This may have been a debug function to discolor
-; mirrored tiles, to test if they're loading properly.
+; palette lines by 1. In the source code, commented out code would
+; call this routine while a flag called "dualmode" is 0,
+; though it still doesn't explain what this was for.
 ; ---------------------------------------------------------------------------
 
 DrawBlock_Unused_NextPal:

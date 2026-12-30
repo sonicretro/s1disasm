@@ -1009,7 +1009,8 @@ Tit_PlayRing:
 Tit_ResetCheat:
 		tst.b	d0					; has D-Pad been pressed?
 		beq.s	Tit_CountC				; if not, don't reset D-Pad counter
-		cmpi.w	#9,(v_title_dcount).w			; has cheat reached index 9? (impossible condition)
+		cmpi.w	#9,(v_title_dcount).w			; has cheat reached index 9?
+								; (impossible, this is due to the source code originally using the Konami code for the cheat)
 		beq.s	Tit_CountC				; if yes, don't reset D-Pad counter
 		move.w	#0,(v_title_dcount).w			; reset cheat index counter
 	if FixBugs
