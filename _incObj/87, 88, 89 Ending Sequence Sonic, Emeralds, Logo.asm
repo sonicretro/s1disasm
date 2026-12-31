@@ -221,6 +221,17 @@ ECha_Rise:
 		cmpi.w	#$140,echa_origY(a0)			; have emeralds reached final Y-position
 		beq.s	ECha_End				; if yes, don't raise them further
 		subq.w	#1,echa_origY(a0)			; make circle rise
+	if 0
+		; Chaos Emeralds were originally meant to flash white.
+		subq.b	#1,obTimeFrame(a0)			; subtract 1 from frame duration
+		bpl.s	ECha_End				; if time remains, branch
+		move.b	#6-1,obTimeFrame(a0)			; reset delay to 6 frames
+		move.b	obFrame(a0),d0				; get currently displayed frame
+		move.b	#0,obFrame(a0)				; set frame ID to 0 (white flash)
+		tst.b	d0					; was frame already set to flash previously?
+		bne.s	ECha_End				; if not, branch
+		move.b	obAnim(a0),obFrame(a0)			; load visible frame instead
+	endif
 
 ECha_End:
 		rts						; return
@@ -286,6 +297,12 @@ ESth_GotoCredits:
 		; Routine 4
 		subq.w	#1,esth_time(a0)			; decrement time delay before going to credits
 		bpl.s	ESth_Wait				; if time remains, branch
+	if 0
+		; Originally the player had to manually progress to the credits.
+		move.b	(v_jpadpress1).w,d0			; get pressed buttons
+		andi.b	#btnABC,d0				; is A, B or C pressed?
+		beq.s	ESth_Wait				; if not, branch
+	endif
 		move.b	#id_Credits,(v_gamemode).w		; exit to credits game mode (this is a trigger for End_MainLoop)
 
 ESth_Wait:
