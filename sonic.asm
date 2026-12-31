@@ -2031,7 +2031,7 @@ Sync2:
 		addq.b	#1,(v_ani1_frame).w			; go to next frame
 		andi.b	#3,(v_ani1_frame).w			; limit to frames 0-3
 
-; Used for nothing
+; Unused, originally meant for SYZ lights
 Sync3:
 		subq.b	#1,(v_ani2_time).w			; has third timer reached 0?
 		bpl.s	Sync4					; if not, branch
